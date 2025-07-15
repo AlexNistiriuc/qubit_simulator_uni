@@ -10,8 +10,13 @@ classDiagram
         + setReal(real: double): void
         + setImaginary(imaginary: double): void
         + equals(b: ComplexNumber): boolean
-        + squared(): double
-        + sum(): ComplexNumber
+        static sum(a: ComplexNumber, b: ComplexNumber): ComplexNumber
+        static difference(a: ComplexNumber, b: ComplexNumber): ComplexNumber
+        static product(a: ComplexNumber, b: ComplexNumber): ComplexNumber
+        static division(a: ComplexNumber, b: ComplexNumber): ComplexNumber
+        + coniugate(): ComplexNumber
+        + pow2(): ComplexNumber
+        + norm(): double
         + toString(): String
     }
 
