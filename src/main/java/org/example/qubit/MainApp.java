@@ -8,15 +8,26 @@ import javafx.stage.Stage;
 public class MainApp extends Application {
     @Override
     public void start(Stage stage) throws Exception {
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("home-view.fxml"));
-        Scene scene = new Scene(loader.load(), 400, 300);
+        try {
+            FXMLLoader loader = new FXMLLoader();
+            loader.setLocation(getClass().getResource("/org/example.qubit/home-view.fxml"));
 
-        stage.setTitle("Qubit Simulator–Home");
-        stage.setScene(scene);
-        stage.show();
+            if (loader.getLocation() == null) {
+                throw new RuntimeException("FXML file not found in classpath");
+            }
+
+            Scene scene = new Scene(loader.load(), 400, 300);
+            stage.setScene(scene);
+            stage.setTitle("Qubit Simulator");
+            stage.show();
+        } catch (Exception e) {
+            System.err.println("Error during application start:");
+            e.printStackTrace();
+            throw e;
+        }
     }
 
     public static void main(String[] args) {
-        launch();
+        launch(args);
     }
 }
