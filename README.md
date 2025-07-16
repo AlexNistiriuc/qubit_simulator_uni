@@ -14,18 +14,10 @@ classDiagram
         static difference(a: ComplexNumber, b: ComplexNumber): ComplexNumber
         static product(a: ComplexNumber, b: ComplexNumber): ComplexNumber
         static division(a: ComplexNumber, b: ComplexNumber): ComplexNumber
-        + coniugate(): ComplexNumber
         + pow2(): ComplexNumber
+        + coniugate(): ComplexNumber
         + norm(): double
         + toString(): String
-    }
-
-    class vector {
-
-    }
-
-    class matrix {
-
     }
 
     class Bit {
@@ -41,6 +33,8 @@ classDiagram
         - ComplexNumber alpha
         - ComplexNumber beta
         + quantumBit(alpha: ComplexNumber, beta: ComplexNumber)
+        + probabilityZero(): double
+        + probabilityOne(): double
     }
 
     class Circuit {
