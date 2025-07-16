@@ -11,7 +11,7 @@ public class MainApp extends Application {
         FXMLLoader loader = new FXMLLoader(getClass().getResource("home-view.fxml"));
         Scene scene = new Scene(loader.load(), 400, 300);
 
-        stage.setTitle("Qubit Simulator – Home");
+        stage.setTitle("Qubit Simulator–Home");
         stage.setScene(scene);
         stage.show();
     }
