@@ -22,7 +22,6 @@ public class HomeController {
     private void onIniziaClicked(ActionEvent event) {
         try{
             // nuovo FXML in cui mi voglio spostare una volta premuto il bottone
-            System.out.println(getClass().getResource("/"));
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example.qubit/simulator-view.fxml"));
             Parent root = loader.load(); // serve per caricare il file FXML e ritorna Parent (nodo radice)
 

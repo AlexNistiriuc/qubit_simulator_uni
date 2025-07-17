@@ -15,7 +15,7 @@
    <Button fx:id="iniziaButton" onAction="#onIniziaClicked" text="Inizia" />
    <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
       <image>
-         <Image url="@feynam-removebg-preview.png" />
+         <Image url="@feynman-imgs/feynam-removebg-preview.png" />
       </image>
    </ImageView>
 </VBox>
