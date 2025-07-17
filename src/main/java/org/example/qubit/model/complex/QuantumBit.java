@@ -1,27 +1,27 @@
 package org.example.qubit.model.complex;
 
 public class QuantumBit {
-    ComplexNumber alpha;
-    ComplexNumber beta;
+    Complex alpha;
+    Complex beta;
 
-    public QuantumBit(ComplexNumber alpha, ComplexNumber beta) {
+    public QuantumBit(Complex alpha, Complex beta) {
         this.alpha = alpha;
         this.beta = beta;
     }
 
-    public ComplexNumber getAlpha() {
+    public Complex getAlpha() {
         return alpha;
     }
 
-    public void setAlpha(ComplexNumber alpha) {
+    public void setAlpha(Complex alpha) {
         this.alpha = alpha;
     }
 
-    public ComplexNumber getBeta() {
+    public Complex getBeta() {
         return beta;
     }
 
-    public void setBeta(ComplexNumber beta) {
+    public void setBeta(Complex beta) {
         this.beta = beta;
     }
 

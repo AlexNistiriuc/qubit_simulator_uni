@@ -1,16 +1,54 @@
 package org.example.qubit.model.gate;
 
+import org.example.qubit.model.complex.Complex;
+import org.example.qubit.model.complex.Matrix;
+
 import java.util.Objects;
 
 public class Gate {
-    private String name;
+    private final String name;
+    private final Matrix matrix;
 
     public Gate(String name) {
         this.name = name;
+        switch (name) {
+            case "I": {
+                matrix = new Matrix(new Complex[][] {{new Complex(1, 0), new Complex(0, 0)},
+                                                    {new Complex(0, 0), new Complex(1, 0)}});
+                break;
+            }
+            case "X": {
+                matrix = new Matrix(new Complex[][] {{new Complex(0, 0), new Complex(1, 0)},
+                                                    {new Complex(1, 0), new Complex(0, 0)}});
+                break;
+            }
+            case "Y": {
+                matrix = new Matrix(new Complex[][] {{new Complex(1, 0), new Complex(0, 0)},
+                                                    {new Complex(0, 0), new Complex(0, 1)}});
+                break;
+            }
+            case "Z": {
+                matrix = new Matrix(new Complex[][] {{new Complex(1, 0), new Complex(0, 0)},
+                                                    {new Complex(0, 0), new Complex(-1, 0)}});
+                break;
+            }
+            case "H": {
+                matrix = new Matrix(new Complex[][] {{new Complex(1/Math.sqrt(2), 0), new Complex(1/Math.sqrt(2), 0)},
+                                                    {new Complex(1/Math.sqrt(2), 0), new Complex(-1/Math.sqrt(2), 0)}});
+                break;
+            }
+            default: {
+                throw new IllegalArgumentException("Non è prevista una matrice " + name);
+            }
+        }
     }
 
     public String getName() {
         return name;
+    }
+
+    public Matrix getMatrix() {
+        return matrix;
     }
 
     @Override

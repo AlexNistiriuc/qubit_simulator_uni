@@ -1,6 +1,5 @@
 package org.example.qubit.controller;
 
-import com.sun.javafx.stage.StageHelper;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
