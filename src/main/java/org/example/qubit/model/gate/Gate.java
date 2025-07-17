@@ -23,8 +23,8 @@ public class Gate {
                 break;
             }
             case "Y": {
-                matrix = new Matrix(new Complex[][] {{new Complex(1, 0), new Complex(0, 0)},
-                                                    {new Complex(0, 0), new Complex(0, 1)}});
+                matrix = new Matrix(new Complex[][] {{new Complex(0, 0), new Complex(0, -1)},
+                                                    {new Complex(0, 1), new Complex(0, 0)}});
                 break;
             }
             case "Z": {
@@ -35,6 +35,11 @@ public class Gate {
             case "H": {
                 matrix = new Matrix(new Complex[][] {{new Complex(1/Math.sqrt(2), 0), new Complex(1/Math.sqrt(2), 0)},
                                                     {new Complex(1/Math.sqrt(2), 0), new Complex(-1/Math.sqrt(2), 0)}});
+                break;
+            }
+            case "S": {
+                matrix = new Matrix(new Complex[][] {{new Complex(1, 0), new Complex(0, 0)},
+                                                    {new Complex(0, 0), new Complex(0, 1)}});
                 break;
             }
             default: {
