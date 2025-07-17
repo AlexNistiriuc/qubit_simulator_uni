@@ -2,7 +2,6 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.MenuButton?>
 <?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.effect.Bloom?>
@@ -11,8 +10,8 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
-
 <?import javafx.scene.control.ScrollPane?>
+
 <BorderPane prefHeight="250" prefWidth="600" xmlns="http://javafx.com/javafx/21.0.8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.qubit.controller.SimulatorController">
 
     <top>
@@ -20,7 +19,7 @@
             <MenuButton text="Aggiungi Gate">
                 <items>
                     <MenuItem fx:id="hGate" text="H" onAction="#handleAddGate"/>
-                    <MenuItem fx:id="xGate" text="X"  onAction="#handleAddGate"/>
+                    <MenuItem fx:id="xGate" text="X" onAction="#handleAddGate"/>
                     <MenuItem fx:id="zGate" text="Z" onAction="#handleAddGate"/>
                     <MenuItem fx:id="yGate" text="Y" onAction="#handleAddGate"/>
                 </items>
@@ -29,30 +28,37 @@
         </VBox>
     </top>
 
-    <!-- Linea dinamica dei gate -->
+    <left>
+        <!-- Contenitore per l'immagine start con padding corretto -->
+        <VBox>
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
+            <ImageView fx:id="startImageView" fitHeight="117.0" fitWidth="248.0" pickOnBounds="true" preserveRatio="true">
+                <image>
+                    <Image url="@circuit-imgs/start.png" />
+                </image>
+                <effect>
+                    <Bloom />
+                </effect>
+            </ImageView>
+        </VBox>
+    </left>
+
     <center>
+        <!-- ScrollPane con i gate -->
         <ScrollPane fitToHeight="true" fitToWidth="false" hbarPolicy="AS_NEEDED" vbarPolicy="NEVER" prefHeight="150">
             <content>
                 <HBox fx:id="gateLine" alignment="CENTER_LEFT" spacing="5">
                     <padding>
-                        <Insets left="10" top="10" right="10" bottom="10"/>
+                        <Insets top="10" right="10" bottom="10" left="10"/>
                     </padding>
-                    <children>
-                        <ImageView fitHeight="117.0" fitWidth="248.0" pickOnBounds="true" preserveRatio="true">
-                            <image>
-                                <Image url="@circuit-imgs/start.png" />
-                            </image>
-                            <effect>
-                                <Bloom />
-                            </effect>
-                        </ImageView>
-                    </children>
                 </HBox>
             </content>
         </ScrollPane>
     </center>
 
     <padding>
-        <Insets bottom="10" left="10" right="10" top="10" />
+        <Insets top="10" right="10" bottom="10" left="10"/>
     </padding>
 </BorderPane>

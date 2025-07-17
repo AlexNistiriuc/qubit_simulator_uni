@@ -7,60 +7,63 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import org.example.qubit.model.gate.Gate;
-import java.util.ArrayList;
 
+import java.util.ArrayList;
+import java.util.List;
 
 public class SimulatorController {
+
     @FXML
     private HBox gateLine;
 
-    private ArrayList<Gate> gateList = new ArrayList<>();
+    @FXML
+    private ImageView startImageView;  // per esempio, se vuoi gestirla via codice
+
+    private final List<Gate> gateList = new ArrayList<>();
+    private final List<ImageView> imageViewList = new ArrayList<>();
+
+    @FXML
+    public void initialize() {
+        // Se vuoi puoi gestire startImageView qui, ad esempio aggiungere eventi click,
+        // ma qui la lasciamo fissa senza rimozione
+    }
 
     @FXML
     public void handleAddGate(ActionEvent event) {
-        // Ottengo il gate selezionato dal menu
         MenuItem item = (MenuItem) event.getSource();
-        String gateName = item.getText(); // ad esempio "H", "X", "Z", "Y"
+        String gateName = item.getText();
 
-        // Creo il nuovo oggetto Gate e lo aggiungo alla lista
         Gate newGate = new Gate(gateName);
         gateList.add(newGate);
 
-        // Creo un ImageView per mostrare l'immagine del gate
         ImageView gateImage = new ImageView();
         try {
-            // Carico l'immagine dal file system (cartella resources)
             Image image = new Image(getClass().getResourceAsStream("/org/example.qubit/circuit-imgs/" + gateName + ".png"));
-
-            // Setto l'immagine sull'ImageView
             gateImage.setImage(image);
-
-            // Ottengo la dimensione originale dell'immagine
-            double originalWidth = image.getWidth();
-            double originalHeight = image.getHeight();
-
-            // Stampo per debug
-            System.out.println("Caricata immagine " + gateName + ": " + originalWidth + " x " + originalHeight);
-
-            // Riduzione del 20% (cioè 80% delle dimensioni originali)
-            gateImage.setFitWidth(originalWidth * 0.5);
-            gateImage.setFitHeight(originalHeight * 0.5);
             gateImage.setPreserveRatio(true);
-
+            gateImage.setFitWidth(image.getWidth() * 0.5);
+            gateImage.setFitHeight(image.getHeight() * 0.5);
         } catch (Exception e) {
-            System.out.println("Errore: immagine non trovata per il gate: " + gateName);
+            System.err.println("Errore: immagine non trovata per il gate: " + gateName);
             e.printStackTrace();
             return;
         }
 
-        // Aggiungo il gate alla GUI (HBox)
+        imageViewList.add(gateImage);
         gateLine.getChildren().add(gateImage);
 
-        // Debug: stampa la lista corrente dei gate
+        gateImage.setOnMouseClicked(e -> {
+            int index = imageViewList.indexOf(gateImage);
+            if (index >= 0) {
+                gateLine.getChildren().remove(gateImage);
+                imageViewList.remove(index);
+                Gate removedGate = gateList.remove(index);
+                System.out.println("Rimosso gate: " + removedGate);
+            }
+        });
+
         System.out.print("Gate attuali: ");
-        for (Gate g : gateList) {
-            System.out.print(g.toString() + " ");
-        }
+        gateList.forEach(g -> System.out.print(g + " "));
+        System.out.println();
     }
 }
-
