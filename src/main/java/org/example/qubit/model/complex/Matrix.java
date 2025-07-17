@@ -1,5 +1,8 @@
 package org.example.qubit.model.complex;
 
+import java.util.Arrays;
+import java.util.Objects;
+
 public class Matrix {
     private final int rows;
     private final int cols;
@@ -49,6 +52,20 @@ public class Matrix {
         return result;
     }
 
+    // Differenza di due matrici
+    public Matrix subtract(Matrix other) {
+        if (this.rows != other.rows || this.cols != other.cols) {
+            throw new IllegalArgumentException("Le matrici devono avere le stesse dimensioni!");
+        }
+        Matrix result = new Matrix(rows, cols);
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                result.set(i, j, Complex.difference(this.get(i, j), other.get(i, j)));
+            }
+        }
+        return result;
+    }
+
     // Prodotto di due matrici
     public Matrix multiply(Matrix other) {
         if (this.cols != other.rows) {
@@ -65,6 +82,17 @@ public class Matrix {
             }
         }
         return result;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Matrix matrix)) return false;
+        return getRows() == matrix.getRows() && getCols() == matrix.getCols() && Objects.deepEquals(data, matrix.data);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getRows(), getCols(), Arrays.deepHashCode(data));
     }
 
     // Stampa la matrice
