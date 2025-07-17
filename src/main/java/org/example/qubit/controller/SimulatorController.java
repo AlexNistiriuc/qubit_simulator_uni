@@ -70,6 +70,7 @@ public class SimulatorController {
         System.out.println();
     }
 
+
     public void handleMeasure(ActionEvent event) {
         RandomGenerator rnd = RandomGenerator.getDefault();
         int[] counts = new int[2];
