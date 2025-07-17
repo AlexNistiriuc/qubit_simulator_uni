@@ -24,7 +24,7 @@
                     <MenuItem fx:id="yGate" text="Y" onAction="#handleAddGate"/>
                 </items>
             </MenuButton>
-            <Button text="Misura" />
+            <Button text="Misura" onAction="#handleMeasure"/>
         </VBox>
     </top>
 
