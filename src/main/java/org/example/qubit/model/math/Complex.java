@@ -1,4 +1,4 @@
-package org.example.qubit.model.complex;
+package org.example.qubit.model.math;
 
 public class Complex {
     double real;
