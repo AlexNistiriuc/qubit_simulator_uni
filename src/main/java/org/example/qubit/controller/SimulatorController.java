@@ -32,12 +32,6 @@ public class SimulatorController {
     private final List<ImageView> imageViewList = new ArrayList<>();
 
     @FXML
-    public void initialize() {
-        // Se vuoi puoi gestire startImageView qui, ad esempio aggiungere eventi click,
-        // ma qui la lasciamo fissa senza rimozione
-    }
-
-    @FXML
     public void handleAddGate(ActionEvent event) {
         MenuItem item = (MenuItem) event.getSource();
         String gateName = item.getText();
