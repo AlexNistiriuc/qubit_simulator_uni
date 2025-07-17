@@ -95,7 +95,6 @@ public class Matrix {
         return Objects.hash(getRows(), getCols(), Arrays.deepHashCode(data));
     }
 
-    // Stampa la matrice
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
