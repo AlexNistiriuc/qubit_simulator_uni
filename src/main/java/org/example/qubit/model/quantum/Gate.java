@@ -1,7 +1,7 @@
-package org.example.qubit.model.gate;
+package org.example.qubit.model.quantum;
 
-import org.example.qubit.model.complex.Complex;
-import org.example.qubit.model.complex.Matrix;
+import org.example.qubit.model.math.Complex;
+import org.example.qubit.model.math.Matrix;
 
 import java.util.Objects;
 

@@ -12,9 +12,9 @@ import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.stage.Stage;
-import org.example.qubit.model.complex.Complex;
-import org.example.qubit.model.complex.Matrix;
-import org.example.qubit.model.gate.Gate;
+import org.example.qubit.model.math.Complex;
+import org.example.qubit.model.math.Matrix;
+import org.example.qubit.model.quantum.Gate;
 
 import java.io.IOException;
 import java.util.ArrayList;

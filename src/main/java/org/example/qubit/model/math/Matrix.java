@@ -1,4 +1,4 @@
-package org.example.qubit.model.complex;
+package org.example.qubit.model.math;
 
 import java.util.Arrays;
 import java.util.Objects;
@@ -95,7 +95,6 @@ public class Matrix {
         return Objects.hash(getRows(), getCols(), Arrays.deepHashCode(data));
     }
 
-    // Stampa la matrice
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
