@@ -1,5 +1,6 @@
 package org.example.qubit.controller;
 
+import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
@@ -72,48 +73,72 @@ public class SimulatorController {
 
 
     public void handleMeasure(ActionEvent event) {
-        RandomGenerator rnd = RandomGenerator.getDefault();
-        int[] counts = new int[2];
-        Matrix total = new Matrix(new Complex[][] {{new Complex(1, 0), new Complex(0, 0)},
-                                                    {new Complex(0, 0), new Complex(1, 0)}});
+        Task<int[]> measureTask = new Task<>() {
+            @Override
+            protected int[] call() {
+                RandomGenerator rnd = RandomGenerator.getDefault();
+                int[] counts = new int[2];
+                Matrix total = new Matrix(new Complex[][] {
+                        {new Complex(1, 0), new Complex(0, 0)},
+                        {new Complex(0, 0), new Complex(1, 0)}
+                });
 
-        for (int i = gateList.size()-1; i >= 0; i--) {
-            total = total.multiply(gateList.get(i).getMatrix());
-        }
+                // Applica i gate
+                for (int i = gateList.size() - 1; i >= 0; i--) {
+                    total = total.multiply(gateList.get(i).getMatrix());
+                }
 
-        total = total.multiply(new Matrix(new Complex[][] {{new Complex(1, 0)}, {new Complex(0, 0)}}));
+                // Applica lo stato iniziale |0⟩
+                total = total.multiply(new Matrix(new Complex[][] {
+                        {new Complex(1, 0)},
+                        {new Complex(0, 0)}
+                }));
 
-        double probZero = Math.pow(total.get(0, 0).norm(), 2);
+                double probZero = Math.pow(total.get(0, 0).norm(), 2);
 
-        for (double i = 0; i < 1000; i++) {
-            double take = rnd.nextDouble(0, 1000);
-            if (take < probZero * 1000)
-                counts[0]++;
-            else
-                counts[1]++;
-        }
+                for (int i = 0; i < 1000; i++) {
+                    double take = rnd.nextDouble(0, 1000);
+                    if (take < probZero * 1000)
+                        counts[0]++;
+                    else
+                        counts[1]++;
+                }
 
-        System.out.println("Probabilita' di ottenere 0: " + probZero);
-        System.out.println("Risultati effettivi: " + counts[0] + " volte 0 e " + counts[1] + " volte 1!");
+                System.out.println("Probabilità di ottenere 0: " + probZero);
+                System.out.println("Risultati: " + counts[0] + " volte 0 e " + counts[1] + " volte 1!");
 
-        try{
-            // Carica la vista dell'istogramma
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example.qubit/histogram-view.fxml"));
-            Parent root = loader.load();
+                return counts;
+            }
 
-            // Ottieni il controller dell'istogramma DAL LOADER
-            HistogramController histogramController = loader.getController();
+            @Override
+            protected void succeeded() {
+                int[] result = getValue();
 
-            // Passa i dati all'istogramma
-            histogramController.displayResults(counts);
+                try {
+                    FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example.qubit/histogram-view.fxml"));
+                    Parent root = loader.load();
 
-            // Cambia scena
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-            stage.setScene(new Scene(root));
-            stage.setTitle("Risultati della Misurazione");
-            stage.show();
-        } catch (IOException e){
-            e.printStackTrace();
-        }
+                    HistogramController histogramController = loader.getController();
+                    histogramController.displayResults(result);
+
+                    Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+                    stage.setScene(new Scene(root));
+                    stage.setTitle("Risultati della Misurazione");
+                    stage.show();
+
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+
+            @Override
+            protected void failed() {
+                getException().printStackTrace();
+            }
+        };
+
+        // Esegui il task in un nuovo thread
+        new Thread(measureTask).start();
     }
+
 }
