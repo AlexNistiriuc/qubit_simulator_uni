@@ -1,10 +1,18 @@
 package org.example.qubit.controller;
 
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
+import javafx.stage.Stage;
+
+import java.io.IOException;
 
 public class HistogramController {
     @FXML
@@ -23,7 +31,7 @@ public class HistogramController {
 
     private void configureChart() {
         // Configurazione dell'aspetto
-        barChart.setTitle("Risultati della Simulazione Quantistica");
+        barChart.setTitle("Risultati della Simulazione");
         barChart.setLegendVisible(false);
         barChart.setAnimated(false); // Disabilita animazioni per prestazioni
 
@@ -72,5 +80,23 @@ public class HistogramController {
 
     private boolean isPowerOfTwo(int n) {
         return n > 0 && (n & (n - 1)) == 0;
+    }
+
+    public void handleBack(ActionEvent event) {
+        try{
+            // nuovo FXML in cui mi voglio spostare una volta premuto il bottone
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example.qubit/simulator-view.fxml"));
+            Parent root = loader.load(); // serve per caricare il file FXML e ritorna Parent (nodo radice)
+
+            //stage attuale dal bottone (event)
+            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
+
+            //Impostazione nuova scena
+            stage.setScene((new Scene(root)));
+            stage.setTitle("Simulator Qubit");
+            stage.show();
+        } catch (IOException e){
+            e.printStackTrace();
+        }
     }
 }
