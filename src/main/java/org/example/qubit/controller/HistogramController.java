@@ -93,7 +93,7 @@ public class HistogramController {
 
             //Impostazione nuova scena
             stage.setScene((new Scene(root)));
-            stage.setTitle("Simulator Qubit");
+            stage.setTitle("Qubit Simulator");
             stage.show();
         } catch (IOException e){
             e.printStackTrace();

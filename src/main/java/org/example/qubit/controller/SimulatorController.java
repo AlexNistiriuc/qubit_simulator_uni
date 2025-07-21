@@ -123,7 +123,7 @@ public class SimulatorController {
 
                     Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
                     stage.setScene(new Scene(root));
-                    stage.setTitle("Risultati della Misurazione");
+                    stage.setTitle("Qubit Simulator");
                     stage.show();
 
                 } catch (IOException e) {

@@ -5,6 +5,8 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
+import java.awt.*;
+
 public class MainApp extends Application {
     @Override
     public void start(Stage stage) throws Exception {
@@ -19,6 +21,7 @@ public class MainApp extends Application {
             Scene scene = new Scene(loader.load(), 400, 300);
             stage.setScene(scene);
             stage.setTitle("Qubit Simulator");
+            stage.getIcons().add(new javafx.scene.image.Image(getClass().getResourceAsStream("/org/example.qubit/icon/icon.png")));
             stage.show();
         } catch (Exception e) {
             System.err.println("Error during application start:");
