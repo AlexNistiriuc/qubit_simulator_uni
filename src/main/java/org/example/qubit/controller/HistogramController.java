@@ -33,10 +33,15 @@ public class HistogramController {
         // Configurazione dell'aspetto
         barChart.setTitle("Risultati della Simulazione");
         barChart.setLegendVisible(false);
-        barChart.setAnimated(false); // Disabilita animazioni per prestazioni
 
         xAxis.setLabel("Stati Quantistici");
         yAxis.setLabel("Conteggi delle Misurazioni");
+
+        // Fissa il range dell'asse Y
+        yAxis.setAutoRanging(false); // Disabilita l'autoscaling
+        yAxis.setLowerBound(0);      // Valore minimo
+        yAxis.setUpperBound(1100);     // Valore massimo iniziale (puoi modificarlo)
+        yAxis.setTickUnit(100);        // Incrementi delle tacche
 
         // Stile minimale
         barChart.setStyle("-fx-font-family: 'Arial'; -fx-font-size: 12px;");
@@ -50,7 +55,16 @@ public class HistogramController {
 
         XYChart.Series<String, Number> dataSeries = createSeries(measurementCounts);
 
-        // Aggiorna il grafico
+        // Per colorare le barre quando vengono create
+        dataSeries.getData().forEach(data ->
+                data.nodeProperty().addListener((obs, oldNode, newNode) -> {
+                    if (newNode != null) {
+                        newNode.setStyle("-fx-bar-fill: #0077BE;");
+                    }
+                })
+        );
+
+        // Per aggiornare il grafico
         barChart.getData().clear();
         barChart.getData().add(dataSeries);
     }
