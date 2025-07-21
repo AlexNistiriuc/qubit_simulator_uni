@@ -1,0 +1,42 @@
+/* Sfondo generale e font scientifico */
+.root {
+    -fx-background-color: white;
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 14px;
+}
+
+/* Bottoni */
+.button {
+    -fx-background-color: linear-gradient(to bottom, #d0e6ff, #a9cfff);
+    -fx-text-fill: black;
+    -fx-border-color: #000000;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 6px 12px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: linear-gradient(to bottom, #a9cfff, #7fb8ff);
+}
+
+/* Testo generico: Label, Text, TextField, TextArea */
+.label, .text, .text-field, .text-area {
+    -fx-text-fill: black;
+    -fx-font-family: "Consolas", "Courier New", monospace;
+}
+
+/* Menu e MenuItem */
+.menu, .menu-item {
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 14px;
+    -fx-text-fill: black;
+}
+
+/* Stile sfondo menu item al passaggio mouse */
+.menu-item:hover {
+    -fx-background-color: #a9cfff;
+    -fx-text-fill: black;
+}

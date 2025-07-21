@@ -24,12 +24,15 @@ public class HomeController {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example.qubit/simulator-view.fxml"));
             Parent root = loader.load(); // serve per caricare il file FXML e ritorna Parent (nodo radice)
 
+            Scene scene = new Scene(root);
+            scene.getStylesheets().add(getClass().getResource("/org/example.qubit/style.css").toExternalForm());
+
             //stage attuale dal bottone (event)
             Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
 
             //Impostazione nuova scena
-            stage.setScene((new Scene(root)));
-            stage.setTitle("Simulator Qubit");
+            stage.setScene((scene));
+            stage.setTitle("Qubit Simulator");
             stage.show();
         } catch (IOException e){
             e.printStackTrace();

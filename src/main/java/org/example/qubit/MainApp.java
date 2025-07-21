@@ -19,6 +19,8 @@ public class MainApp extends Application {
             }
 
             Scene scene = new Scene(loader.load(), 400, 300);
+            scene.getStylesheets().add(getClass().getResource("/org/example.qubit/style.css").toExternalForm());
+
             stage.setScene(scene);
             stage.setTitle("Qubit Simulator");
             stage.getIcons().add(new javafx.scene.image.Image(getClass().getResourceAsStream("/org/example.qubit/icon/icon.png")));

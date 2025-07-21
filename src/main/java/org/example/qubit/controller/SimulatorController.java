@@ -121,8 +121,11 @@ public class SimulatorController {
                     HistogramController histogramController = loader.getController();
                     histogramController.displayResults(result);
 
+                    Scene scene = new Scene(root);
+                    scene.getStylesheets().add(getClass().getResource("/org/example.qubit/style.css").toExternalForm());
+
                     Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-                    stage.setScene(new Scene(root));
+                    stage.setScene(scene);
                     stage.setTitle("Qubit Simulator");
                     stage.show();
 
