@@ -15,6 +15,8 @@ import javafx.stage.Stage;
 import java.io.IOException;
 
 public class HistogramController {
+    private final SimulatorController simulatorController = new SimulatorController();
+
     @FXML
     private BarChart<String, Number> barChart;
 
@@ -29,9 +31,13 @@ public class HistogramController {
         configureChart();
     }
 
+    public SimulatorController getSimulatorController() {
+        return simulatorController;
+    }
+
     private void configureChart() {
+
         // Configurazione dell'aspetto
-        barChart.setTitle("Risultati della Simulazione");
         barChart.setLegendVisible(false);
 
         xAxis.setLabel("Stati Quantistici");
@@ -116,5 +122,9 @@ public class HistogramController {
         } catch (IOException e){
             e.printStackTrace();
         }
+    }
+
+    public void handleRetake(ActionEvent event) {
+        simulatorController.handleMeasure(event);
     }
 }

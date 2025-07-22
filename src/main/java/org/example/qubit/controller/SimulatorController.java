@@ -26,11 +26,12 @@ public class SimulatorController {
     @FXML
     private HBox gateLine;
 
-    @FXML
-    private ImageView startImageView;  // per esempio, se vuoi gestirla via codice
-
     private final List<Gate> gateList = new ArrayList<>();
     private final List<ImageView> imageViewList = new ArrayList<>();
+
+    public void setGateList (List<Gate> gateList) {
+        this.gateList.addAll(gateList);
+    }
 
     @FXML
     public void handleAddGate(ActionEvent event) {
@@ -119,6 +120,7 @@ public class SimulatorController {
                     Parent root = loader.load();
 
                     HistogramController histogramController = loader.getController();
+                    histogramController.getSimulatorController().setGateList(gateList);
                     histogramController.displayResults(result);
 
                     Scene scene = new Scene(root);
