@@ -10,6 +10,7 @@ import javafx.scene.chart.BarChart;
 import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
+import javafx.scene.text.Font;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -40,7 +41,6 @@ public class HistogramController {
         // Configurazione dell'aspetto
         barChart.setLegendVisible(false);
 
-        xAxis.setLabel("Stati Quantistici");
         yAxis.setLabel("Conteggi delle Misurazioni");
 
         // Fissa il range dell'asse Y
@@ -49,8 +49,8 @@ public class HistogramController {
         yAxis.setUpperBound(1100);     // Valore massimo iniziale (puoi modificarlo)
         yAxis.setTickUnit(100);        // Incrementi delle tacche
 
-        // Stile minimale
-        barChart.setStyle("-fx-font-family: 'Arial'; -fx-font-size: 12px;");
+        // Label asse X
+        xAxis.setTickLabelFont(Font.font("Arial", 18));
     }
 
     public void displayResults(int[] measurementCounts) {
@@ -85,7 +85,7 @@ public class HistogramController {
 
         for (int i = 0; i < counts.length; i++) {
             series.getData().add(
-                    new XYChart.Data<>(formatStateLabel(i, numQubits), counts[i])
+                    new XYChart.Data<>(formatStateLabel(i, numQubits) + " {" + counts[i] + "}", counts[i])
             );
         }
 
