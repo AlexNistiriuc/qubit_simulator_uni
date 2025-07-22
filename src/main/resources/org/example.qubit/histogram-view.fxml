@@ -8,7 +8,7 @@
 
 <StackPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.qubit.controller.HistogramController">
 
-    <BarChart fx:id="barChart" prefHeight="574.0" prefWidth="642.0">
+    <BarChart fx:id="barChart" prefHeight="500.0" prefWidth="600.0">
         <xAxis>
             <CategoryAxis fx:id="xAxis" />
         </xAxis>
@@ -19,11 +19,6 @@
          <Insets top="40.0" />
       </StackPane.margin>
     </BarChart>
-   <Button mnemonicParsing="false" onAction="#handleBack" text="Indietro" StackPane.alignment="TOP_RIGHT">
-      <StackPane.margin>
-         <Insets right="10.0" top="10.0" />
-      </StackPane.margin>
-   </Button>
    <Button layoutX="437.0" layoutY="15.0" mnemonicParsing="false" nodeOrientation="LEFT_TO_RIGHT" onAction="#handleRetake" text="Ricalcolo" textAlignment="CENTER" StackPane.alignment="TOP_LEFT">
       <StackPane.margin>
          <Insets left="10.0" top="10.0" />
@@ -37,5 +32,15 @@
          <Font size="24.0" />
       </font>
    </Text>
+   <Button mnemonicParsing="false" onAction="#handleBack" text="Indietro" StackPane.alignment="TOP_RIGHT">
+      <StackPane.margin>
+         <Insets right="75.0" top="10.0" />
+      </StackPane.margin>
+   </Button>
+   <Button layoutX="442.0" layoutY="20.0" mnemonicParsing="false" onAction="#handleExit" text="Esci" StackPane.alignment="TOP_RIGHT">
+      <StackPane.margin>
+         <Insets right="10.0" top="10.0" />
+      </StackPane.margin>
+   </Button>
 
 </StackPane>

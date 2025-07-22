@@ -127,4 +127,8 @@ public class HistogramController {
     public void handleRetake(ActionEvent event) {
         simulatorController.handleMeasure(event);
     }
+
+    public void handleExit() {
+        System.exit(0);
+    }
 }
