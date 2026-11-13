@@ -2,6 +2,16 @@
 
 **Stato:** versione implementata e verificata, base dell'elaborato da personalizzare con autore, matricola e indicazioni del docente. Non è una certificazione di conformità né una previsione del voto.
 
+## Abstract
+
+Questo elaborato descrive la progettazione e la verifica di un simulatore didattico di circuiti quantistici a uno e due qubit. Lo Studente compone operazioni locali e controllate, corregge la sequenza tramite annullamento e ripristino e confronta le probabilità teoriche con i conteggi di prove indipendenti. Il problema di design consiste nel mantenere coerenti matematica, stato dell'editor, navigazione e calcolo asincrono senza accoppiare il dominio a JavaFX.
+
+La soluzione separa valori e trasformazioni quantistiche, casi d'uso applicativi e adapter grafici. Strategy incapsula le trasformazioni dello stato, Command rende reversibili le modifiche e Facade offre ai controller un accesso coerente alla sessione. Il contributo caratterizzante è il registro congiunto a due qubit, che consente di preparare e verificare uno stato di Bell. La verifica comprende 35 metodi di test del nucleo e un percorso di integrazione JavaFX con controlli su successo, errore, isolamento dei dati e cancellazione. Il perimetro resta limitato a stati puri, misura finale e dati in memoria.
+
+## Percorso di lettura
+
+L'analisi dei requisiti e i tre casi d'uso definiscono il comportamento richiesto (§3–4); il modello matematico chiarisce i risultati attesi (§5); architettura e pattern descrivono come ottenere tale comportamento (§6–8); tracciabilità, test e limiti ne delimitano le evidenze (§9–11). La guida didattica separata accompagna la lettura del codice, senza appesantire la relazione con ogni dettaglio introduttivo.
+
 ## 1. Motivazione e perimetro
 
 Uno studente che impara i circuiti quantistici deve collegare tre rappresentazioni: la sequenza dei gate, lo stato matematico del registro e la distribuzione dei risultati di misura. Un calcolo manuale permette di ricavare probabilità, ma rende meno immediato sperimentare con l'ordine delle operazioni e confrontare probabilità teoriche e frequenze osservate.
@@ -27,6 +37,8 @@ I numeri di pagina seguenti sono quelli fisici del PDF, contando anche eventuali
 La teoria orienta le decisioni, mentre il codice e i test ne costituiscono l'evidenza nel progetto. Alcune formulazioni degli appunti richiedono precisione: una factory callback non è automaticamente Factory Method; creare una sola sessione non implica Singleton; un diagramma degli stati non implica l'implementazione del pattern State. Inoltre, funzionale/non funzionale e black-box/white-box sono classificazioni diverse: gli appunti di IS contengono formulazioni non uniformi a p. 22. Un test unitario può verificare il comportamento pubblico senza dipendere dalla struttura interna.
 
 I criteri di valutazione forniti dall'utente, attribuiti al prof. Francesco Guerra e aggiornati al 27/09/2021, sono trattati come vincoli del presente lavoro, senza verificarne l'attualità presso il corso.
+
+La tesina completata `187503_Bartoli.pdf`, *Simulatore probabilistico di un qubit*, Riccardo Bartoli, A.A. 2025/2026, è stata consultata come benchmark editoriale e di profondità espositiva. Non è una specifica del progetto né una fonte delle nostre implementazioni. Il confronto operativo è conservato in [BENCHMARK.md](BENCHMARK.md), separato dalla relazione. Le sue funzionalità, il numero di pagine e le sue affermazioni architetturali non diventano automaticamente requisiti di questo lavoro.
 
 ## 3. Analisi dei requisiti
 
@@ -61,6 +73,21 @@ L'attore primario è lo **Studente**. L'obiettivo non è semplicemente premere p
 | RNF07 | L'utente deve poter identificare ordine, target e significato dei risultati. | Etichette esplicite, convenzione dei bit visibile, tooltip e controlli disabilitati quando inapplicabili. Usabilità da confermare con lo studente. |
 
 Questi requisiti descrivono comportamento e qualità osservabili. Colore dei pulsanti, nomi delle variabili e scelta di una collezione non sono requisiti funzionali: sono decisioni di implementazione.
+
+### 3.4 Interfaccia realizzata e collegamento ai requisiti
+
+Le immagini seguenti documentano la versione eseguibile, non prototipi di funzionalità future. Home introduce l'applicazione e porta all'editor; il lavoro didattico si concentra sulle due schermate illustrate.
+
+![Editor del circuito di Bell: H su q0 seguito da CNOT q0 verso q1](images/editor-bell.png)
+
+**Figura UI1 — Editor, UC1.** I controlli distinguono dimensione del registro, target dei gate locali e direzione di CNOT (RF01–03). La sequenza temporale etichetta ogni operazione e permette di rimuoverne una specifica occorrenza. Annulla, Ripristina e Svuota rendono osservabile la gestione della cronologia (RF04). Il selettore del registro è disabilitato quando la sequenza non è vuota: la UI previene un'azione che il dominio rifiuterebbe comunque. Lo stato |0⟩ accanto a ciascun qubit rappresenta la preparazione iniziale, non un'anteprima dello stato finale.
+
+![Istogramma di Bell con probabilità teoriche e conteggi campionati](images/results-bell.png)
+
+**Figura UI2 — Risultati, UC2 e UC3.** Le probabilità teoriche sono separate dai conteggi delle 1000 prove (RF06–07). Le quattro categorie sono sempre presenti, anche con conteggio zero. Ripetere l'esperimento conserva la preparazione ma produce un nuovo campionamento; Modifica circuito riprende la stessa sessione (RF08). Il risultato 465/535 della schermata appartiene al test con seed noto e non è un valore atteso per ogni esecuzione interattiva.
+
+Le scelte grafiche rispondono a tre domande dell'utente: quale qubit sto modificando, in quale ordine si applicano le operazioni, quali dati sono teorici e quali osservati. Non viene mostrata una sfera di Bloch: il risultato congiunto a due qubit non è rappresentabile come un singolo punto sulla sfera di un qubit puro.
+
 
 ## 4. Casi d'uso
 
@@ -117,12 +144,12 @@ Il confine racchiude il software e le ellissi rappresentano obiettivi dello Stud
 2. Il sistema avvia una nuova misura sul circuito conservato nella sessione.
 3. L'istogramma viene aggiornato con il nuovo risultato; la distribuzione teorica rimane la stessa.
 4. Lo Studente sceglie Modifica circuito.
-5. Il sistema carica un nuovo controller grafico e gli passa la stessa sessione.
-6. L'editor ricostruisce registro e sequenza; Undo/Redo restano disponibili secondo la cronologia.
+5. Il sistema mostra nuovamente il registro e la sequenza precedentemente composti.
+6. Lo Studente riprende la modifica e può annullare o ripristinare le azioni conservate nella cronologia.
 
 **Alternative/errori:** i conteggi possono coincidere per caso fra due campionamenti: non sarebbe un errore. Un ricalcolo fallito mantiene disponibile la navigazione dopo il ripristino dello stato pronto. Il ritorno all'editor non crea una nuova sessione.
 
-**Postcondizione:** dati e cronologia conservati, nessun controller fittizio usato come contenitore di stato. Questo caso d'uso risolve un difetto reale della versione iniziale.
+**Postcondizione:** registro, sequenza e cronologia sono conservati; il ritorno all'editor non richiede di ricomporre il circuito. Il meccanismo di condivisione della sessione è descritto nel design (§6), separatamente dall'obiettivo dell'attore.
 
 ## 5. Modello matematico essenziale
 
@@ -204,6 +231,21 @@ Le sei figure complessive comprendono **un diagramma dei casi d'uso e cinque dia
 
 **Collaborazione:** il Context percorre la sequenza e delega a `apply`. Il gate locale applica una matrice su coppie di ampiezze; CNOT permuta le ampiezze in funzione del controllo. Il motore non deve aggiungere un ramo specifico per CNOT.
 
+**Estratto dell'implementazione** ([StateVectorSimulator.java](../src/main/java/org/example/qubit/simulation/StateVectorSimulator.java)):
+
+```java
+    public StateVector evolve(CircuitSnapshot circuit) {
+        StateVector state = StateVector.zero(circuit.qubitCount());
+        for (QuantumOperation operation : circuit.operations()) {
+            checkInterrupted();
+            state = operation.apply(state);
+        }
+        return state;
+    }
+```
+
+Il riferimento `operation` ha tipo astratto; il dispatch seleziona il comportamento concreto. La chiamata `checkInterrupted()` appartiene al controllo del calcolo e non altera il contratto matematico della trasformazione.
+
 **Beneficio:** estensione e test separati delle trasformazioni. **Costo:** un'interfaccia e oggetti per le operazioni. Il catalogo dei gate della UI resta esplicito: aggiungere un nuovo tipo supportato dall'interfaccia può richiedere aggiornamenti di presentazione. OCP non significa che ogni file sia chiuso a qualsiasi modifica futura.
 
 `SimulationEngine` è anche un punto di sostituzione per il servizio completo. Esiste un solo motore di produzione: i test iniettano un sostituto per verificare la sessione. Non presentiamo questo come due algoritmi fisici già implementati. `DoubleSupplier` consente inoltre di sostituire la sorgente casuale con una sequenza controllata.
@@ -216,6 +258,18 @@ Le sei figure complessive comprendono **un diagramma dei casi d'uso e cinque dia
 
 L'aggiunta conserva operazione e indice, la rimozione conserva l'operazione rimossa e la sua posizione, lo svuotamento conserva la sequenza precedente. Il contratto espone `execute()` e `undo()`. Il ripristino richiama `execute()` sul comando già noto.
 
+**Estratto dell'Invoker** ([CommandHistory.java](../src/main/java/org/example/qubit/application/command/CommandHistory.java)):
+
+```java
+    public void undo() {
+        if (!canUndo()) return;
+        undo.peek().undo();
+        redo.push(undo.pop());
+    }
+```
+
+Prima viene tentato `undo()` sul comando in cima, poi lo stesso comando viene trasferito nell'altra pila. L'ordine delle istruzioni preserva la cronologia se l'annullamento fallisce prima di completare l'azione. Il comportamento del ricevitore dipende dai contratti dei comandi incorporati, non da un meccanismo generale di transazione.
+
 **Beneficio:** la UI non ricostruisce lo stato precedente e la cronologia non conosce i singoli tipi di modifica. **Costo:** più classi e memoria per la cronologia, attualmente non limitata. I comandi appartengono a una sola cronologia e non vanno riusati arbitrariamente o eseguiti fuori ordine.
 
 ### 7.3 Facade — sessione applicativa
@@ -225,6 +279,14 @@ L'aggiunta conserva operazione e indice, la rimozione conserva l'operazione rimo
 **Partecipanti:** Client = controller e adapter; Facade = `SimulatorSession`; sottosistema = `Circuit`, `CommandHistory`, comandi e contratto del motore.
 
 La facciata offre richieste leggibili: aggiungi, rimuovi, svuota, annulla, ripristina, acquisisci snapshot, misura. Conserva la stessa sessione attraverso la navigazione. **Beneficio:** punto d'ingresso coerente e facile da testare. **Costo:** va sorvegliata la dimensione della facciata; non deve assorbire rendering, I/O e algoritmo matematico.
+
+**Esempio del confine della facciata** ([SimulatorSession.java](../src/main/java/org/example/qubit/application/SimulatorSession.java)):
+
+```java
+    public void addGate(QuantumOperation operation) { history.execute(new AddGateCommand(circuit, operation)); }
+```
+
+Il controller esprime una richiesta applicativa; la sessione costruisce il comando e lo affida all'Invoker. La facciata non applica matrici e non disegna nodi grafici: il suo confine di responsabilità si riconosce nel codice.
 
 ### 7.4 Observer — meccanismo JavaFX riutilizzato
 
@@ -270,6 +332,33 @@ La verifica automatica è descritta in [TESTING.md](TESTING.md). I 35 metodi di 
 | RNF04–05, RNF07 | adapter e UI | integrazione JavaFX e ispezione delle schermate su macOS ARM; altre piattaforme e usabilità finale da validare |
 
 **Validazione con lo studente:** costruire Bell e spiegare perché 01/10 sono impossibili; invertire l'ordine H/CNOT e prevedere il cambiamento; correggere il circuito usando Undo; leggere probabilità e conteggi senza confonderli. Queste prove verificano l'utilità didattica con l'utente e non possono essere sostituite da una sola compilazione riuscita.
+
+### 9.1 Esempio di test con input e oracolo espliciti
+
+L'oracolo di un test è la regola che stabilisce quale risultato sia corretto. Per Bell gli esiti 01 e 10 sono impossibili; per verificare la soglia del campionamento controlliamo inoltre la sorgente casuale. Il seguente estratto proviene da [SimulationTest.java](../src/test/java/org/example/qubit/SimulationTest.java):
+
+```java
+    @Test void samplingBoundarySkipsImpossibleStates() {
+        double[] values = {0, 0.49, 0.5, Math.nextDown(1.0)};
+        int[] index = {0};
+        var controlled = new StateVectorSimulator(() -> values[index[0]++]);
+        var result = controlled.measure(circuit(2, gate(Gate.H, 0), new ControlledNot(0, 1)), 4);
+        assertEquals(List.of(2, 0, 0, 2), result.counts());
+    }
+```
+
+Gli helper `circuit` e `gate`, definiti nello stesso file, costruiscono lo snapshot e un gate locale. L'annotazione `@Test` appartiene al runner offline del progetto. I primi due valori cadono nell'intervallo di 00 e gli altri in quello di 11. Non stimiamo una frequenza statisticamente: verifichiamo in modo ripetibile le soglie, la conservazione dei conteggi e l'esclusione degli stati impossibili. Il test della norma, preso isolatamente, non sarebbe sufficiente: anche applicare sempre l'identità conserverebbe la norma senza simulare correttamente il circuito.
+
+### 9.2 Contratti che rendono difendibili i principi
+
+| Confine | Precondizione | Postcondizione o garanzia |
+|---|---|---|
+| `QuantumOperation.apply` | Stato normalizzato, registro compatibile con i target | Stato della stessa dimensione, trasformazione prevista, norma conservata entro tolleranza; operazione incorporata immutabile |
+| `SimulationEngine.measure` | Snapshot valido e shots positivo | Risultato riferito allo snapshot; conteggi totali uguali a shots e distribuzione teorica coerente |
+| `CommandHistory` | Comandi appartenenti alla stessa cronologia, eseguiti nell'ordine gestito dall'Invoker | Undo/Redo conservano ordine e significato delle modifiche; un nuovo ramo elimina Redo |
+| `MeasurementRunner` | Richieste coordinate dal thread FX | Un Task attivo; snapshot catturato prima del worker; callback sul thread FX; ripristino dello stato pronto agli esiti gestiti |
+
+Queste garanzie sono intenzioni contrattuali documentate e verificate per le implementazioni incorporate. Una futura estensione non diventa corretta solo perché implementa l'interfaccia: deve mantenere le stesse proprietà e superare test pertinenti.
 
 ## 10. Complessità, limiti ed evoluzione
 

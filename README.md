@@ -29,6 +29,7 @@ q0 è il bit a sinistra in `|q0 q1⟩`. Le operazioni si applicano da sinistra a
 
 - [Guida dai principi primi, passo per passo](docs/GUIDA_PASSO_PASSO.md): percorso per comprendere le scelte e leggere il codice.
 - [Elaborato di ingegneria del software](docs/ELABORATO.md): motivazione, requisiti, 3 casi d'uso, 5 diagrammi di design, pattern, SOLID, clean architecture e tracciabilità.
+- [Confronto con la tesina di riferimento](docs/BENCHMARK.md): benchmark editoriale, differenze e miglioramenti applicati.
 - [Registro delle decisioni](docs/DECISIONI.md): alternative, motivazioni e compromessi.
 - [Test e validazione](docs/TESTING.md): comandi, casi verificati e limiti delle evidenze.
 - [Diagrammi](docs/diagrams): sorgenti PlantUML, figure PNG e SVG. Le figure sono generate con `python3 docs/diagrams/render.py` usando matplotlib; i `.puml` si possono elaborare separatamente con PlantUML.

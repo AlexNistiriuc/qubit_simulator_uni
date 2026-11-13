@@ -19,6 +19,7 @@ Le decisioni descrivono lo stato implementato. Le alternative servono a capire i
 | ADR13 | Dipendenze nuove non scaricabili nell'ambiente | Test offline con JDK, test JavaFX separato | Nessuna nuova libreria di test. Il runner è minimale e non offre report/coverage avanzati come JUnit. |
 | ADR14 | Portabilità JavaFX | Profili Maven per piattaforma, launcher con fallback IntelliJ | Avvio semplice sul Mac corrente. Windows/Linux e macOS Intel vanno ancora verificati su sistemi reali. |
 | ADR15 | Circuito visuale a due qubit | Sequenza temporale di blocchi etichettati | Ordine e target espliciti con poco codice. Non è un editor completo a fili; sarebbe una successiva esigenza grafica. |
+| ADR16 | Confronto con una tesina completata | Usare il PDF Bartoli come benchmark editoriale, senza copiarne struttura di classi o requisiti | Abstract, schermate commentate, estratti verificabili e contratti rafforzano la relazione; nessun nuovo pattern o feature per imitazione. Vedi [BENCHMARK.md](BENCHMARK.md). |
 
 ## Quanto è complicato arrivare a due qubit?
 
