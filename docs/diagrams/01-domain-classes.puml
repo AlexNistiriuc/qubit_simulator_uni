@@ -1,0 +1,45 @@
+@startuml
+skinparam classAttributeIconSize 0
+interface QuantumOperation {
+  +apply(state: StateVector): StateVector
+  +targets(): List<Integer>
+  +label(): String
+  +validateFor(qubitCount: int): void
+}
+class SingleQubitGate <<record>> {
+  +gate(): Gate
+  +target(): int
+}
+class ControlledNot <<record>> {
+  +control(): int
+  +target(): int
+}
+class CircuitSnapshot <<record>> {
+  +qubitCount(): int
+  +operations(): List<QuantumOperation>
+}
+class StateVector <<record>> {
+  +qubitCount(): int
+  +amplitudes(): List<Complex>
+  +probabilities(): List<Double>
+}
+interface SimulationEngine {
+  +measure(circuit: CircuitSnapshot, shots: int): MeasurementResult
+}
+class StateVectorSimulator {
+  -random: DoubleSupplier
+  +evolve(circuit: CircuitSnapshot): StateVector
+}
+class MeasurementResult <<record>> {
+  +counts(): List<Integer>
+  +probabilities(): List<Double>
+}
+SingleQubitGate ..|> QuantumOperation
+ControlledNot ..|> QuantumOperation
+CircuitSnapshot "1" --> "0..*" QuantumOperation : operations, ordered
+QuantumOperation ..> StateVector : transforms
+StateVectorSimulator ..|> SimulationEngine
+StateVectorSimulator ..> QuantumOperation : invokes apply
+StateVectorSimulator ..> MeasurementResult : creates
+SimulationEngine ..> CircuitSnapshot
+@enduml

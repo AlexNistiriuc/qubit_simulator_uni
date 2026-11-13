@@ -1,0 +1,12 @@
+@startuml
+left to right direction
+actor Studente
+rectangle "Qubit Simulator" {
+  usecase "UC1\nComporre e correggere\nun circuito" as UC1
+  usecase "UC2\nMisurare e interpretare\ni risultati" as UC2
+  usecase "UC3\nRipetere l'esperimento\ne riprendere la modifica" as UC3
+}
+Studente -- UC1
+Studente -- UC2
+Studente -- UC3
+@enduml

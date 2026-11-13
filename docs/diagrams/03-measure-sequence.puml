@@ -1,0 +1,40 @@
+@startuml
+actor Studente
+participant SimulatorController as UI
+participant Navigator as N
+participant MeasurementRunner as R
+participant "Task / worker" as T
+participant SimulatorSession as S
+participant "engine: SimulationEngine" as E
+Studente -> UI : Misura
+UI -> N : measure()
+N -> R : measure(onSuccess, onFailure)
+R -> S : snapshot()
+S --> R : CircuitSnapshot
+R -> R : running = true
+note over UI,R : Il binding disabilita la vista
+R ->> T : start()
+activate T
+T -> S : measure(snapshot, 1000)
+S -> E : measure(snapshot, 1000)
+loop per ogni operazione, da sinistra a destra
+  E -> E : state = operation.apply(state)
+end
+E -> E : campiona 1000 preparazioni
+alt successo
+  E --> S : MeasurementResult
+  S --> T : MeasurementResult
+  T -->> R : succeeded (sul thread FX)
+  R -> R : finish(): running = false
+  R -> N : onSuccess(result)
+  N -> N : carica HistogramController via FXML
+else errore
+  E --> S : eccezione
+  S --> T : propaga eccezione
+  T -->> R : failed (sul thread FX)
+  R -> R : finish(): running = false
+  R -> N : onFailure(error)
+  N -> N : mostra Alert
+end
+deactivate T
+@enduml

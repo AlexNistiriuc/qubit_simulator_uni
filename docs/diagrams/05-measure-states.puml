@@ -1,0 +1,16 @@
+@startuml
+[*] --> Pronto
+Pronto : running = false
+Pronto --> InCalcolo : misura [non running] / cattura snapshot; avvia Task
+InCalcolo : running = true
+InCalcolo : misura / ignora
+InCalcolo --> Successo : succeeded
+InCalcolo --> Fallimento : failed
+InCalcolo --> Annullato : cancelled
+Successo : entry / finish(); onSuccess(result)
+Fallimento : entry / finish(); onFailure(error)
+Annullato : entry / finish()
+Successo --> Pronto
+Fallimento --> Pronto
+Annullato --> Pronto
+@enduml

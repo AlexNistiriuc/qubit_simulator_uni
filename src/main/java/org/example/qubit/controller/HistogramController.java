@@ -1,134 +1,44 @@
 package org.example.qubit.controller;
 
-import javafx.event.ActionEvent;
+import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Node;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import javafx.scene.chart.BarChart;
-import javafx.scene.chart.CategoryAxis;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
-import javafx.scene.text.Font;
-import javafx.stage.Stage;
+import javafx.scene.control.Label;
+import org.example.qubit.model.quantum.MeasurementResult;
+import org.example.qubit.ui.Navigator;
+import java.util.ArrayList;
+import java.util.List;
 
-import java.io.IOException;
-
-public class HistogramController {
-    private final SimulatorController simulatorController = new SimulatorController();
-
-    @FXML
-    private BarChart<String, Number> barChart;
-
-    @FXML
-    private CategoryAxis xAxis;
-
-    @FXML
-    private NumberAxis yAxis;
-
-    @FXML
-    public void initialize() {
-        configureChart();
-    }
-
-    public SimulatorController getSimulatorController() {
-        return simulatorController;
-    }
-
-    private void configureChart() {
-
-        // Configurazione dell'aspetto
+public final class HistogramController {
+    private final Navigator navigator;
+    @FXML private BarChart<String, Number> barChart;
+    @FXML private NumberAxis yAxis;
+    @FXML private Label probabilityLabel;
+    @FXML private Label countsLabel;
+    public HistogramController(Navigator navigator) { this.navigator = navigator; }
+    public void displayResults(MeasurementResult result) {
         barChart.setLegendVisible(false);
-
-        yAxis.setLabel("Conteggi delle Misurazioni");
-
-        // Fissa il range dell'asse Y
-        yAxis.setAutoRanging(false); // Disabilita l'autoscaling
-        yAxis.setLowerBound(0);      // Valore minimo
-        yAxis.setUpperBound(1100);     // Valore massimo iniziale (puoi modificarlo)
-        yAxis.setTickUnit(100);        // Incrementi delle tacche
-
-        // Label asse X
-        xAxis.setTickLabelFont(Font.font("Arial", 18));
-    }
-
-    public void displayResults(int[] measurementCounts) {
-        if (!isValidInput(measurementCounts)) {
-            System.err.println("Input non valido: l'array deve essere una potenza di 2");
-            return;
-        }
-
-        XYChart.Series<String, Number> dataSeries = createSeries(measurementCounts);
-
-        // Per colorare le barre quando vengono create
-        dataSeries.getData().forEach(data ->
-                data.nodeProperty().addListener((obs, oldNode, newNode) -> {
-                    if (newNode != null) {
-                        newNode.setStyle("-fx-bar-fill: #0077BE;");
-                    }
-                })
-        );
-
-        // Per aggiornare il grafico
-        barChart.getData().clear();
-        barChart.getData().add(dataSeries);
-    }
-
-    private boolean isValidInput(int[] counts) {
-        return counts != null && isPowerOfTwo(counts.length);
-    }
-
-    private XYChart.Series<String, Number> createSeries(int[] counts) {
+        barChart.setAnimated(false);
+        yAxis.setAutoRanging(false);
+        yAxis.setLowerBound(0);
+        yAxis.setUpperBound(result.shots() * 1.1);
+        yAxis.setTickUnit(Math.max(1, result.shots() / 10.0));
         XYChart.Series<String, Number> series = new XYChart.Series<>();
-        int numQubits = (int) (Math.log(counts.length) / Math.log(2));
-
-        for (int i = 0; i < counts.length; i++) {
-            series.getData().add(
-                    new XYChart.Data<>(formatStateLabel(i, numQubits) + " {" + counts[i] + "}", counts[i])
-            );
+        List<String> theoretical = new ArrayList<>(), measured = new ArrayList<>();
+        for (int i = 0; i < result.counts().size(); i++) {
+            String label = result.label(i);
+            series.getData().add(new XYChart.Data<>(label, result.counts().get(i)));
+            theoretical.add(String.format("%s %.2f%%", label, 100 * result.probabilities().get(i)));
+            measured.add(label + " " + result.counts().get(i));
         }
-
-        return series;
+        barChart.getData().clear();
+        barChart.getData().add(series);
+        probabilityLabel.setText("Probabilità teoriche: " + String.join(" · ", theoretical));
+        countsLabel.setText(result.shots() + " prove indipendenti: " + String.join(" · ", measured));
     }
-
-    private String formatStateLabel(int state, int numQubits) {
-        return String.format("|%s⟩",
-                String.format("%" + numQubits + "s", Integer.toBinaryString(state))
-                        .replace(' ', '0'));
-    }
-
-    private boolean isPowerOfTwo(int n) {
-        return n > 0 && (n & (n - 1)) == 0;
-    }
-
-    public void handleBack(ActionEvent event) {
-        try{
-            // nuovo FXML in cui mi voglio spostare una volta premuto il bottone
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example.qubit/simulator-view.fxml"));
-            Parent root = loader.load(); // serve per caricare il file FXML e ritorna Parent (nodo radice)
-
-            Scene scene = new Scene(root);
-            scene.getStylesheets().add(getClass().getResource("/org/example.qubit/style.css").toExternalForm());
-
-
-            //stage attuale dal bottone (event)
-            Stage stage = (Stage) ((Node) event.getSource()).getScene().getWindow();
-
-            //Impostazione nuova scena
-            stage.setScene(scene);
-            stage.setTitle("Qubit Simulator");
-            stage.show();
-        } catch (IOException e){
-            e.printStackTrace();
-        }
-    }
-
-    public void handleRetake(ActionEvent event) {
-        simulatorController.handleMeasure(event);
-    }
-
-    public void handleExit() {
-        System.exit(0);
-    }
+    @FXML public void handleBack() { navigator.showSimulator(); }
+    @FXML public void handleRetake() { navigator.measure(); }
+    @FXML public void handleExit() { Platform.exit(); }
 }

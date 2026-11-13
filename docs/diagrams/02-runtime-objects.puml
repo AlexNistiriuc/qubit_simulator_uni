@@ -1,0 +1,29 @@
+@startuml
+object "navigator: Navigator" as nav
+object "editor: SimulatorController" as editor
+object "session: SimulatorSession" as session
+object "runner: MeasurementRunner" as runner
+object "engine: StateVectorSimulator" as engine
+object "circuit: Circuit" as circuit {
+  qubitCount = 2
+  operations = [H(q0), CNOT(q0,q1)]
+}
+object "history: CommandHistory" as history {
+  undo = [addCnot, addH]
+  redo = []
+}
+object "addH: AddGateCommand" as addH
+object "addCnot: AddGateCommand" as addCnot
+nav --> session : session
+nav --> runner : measurements
+editor --> session : session
+editor --> nav : navigator
+runner --> session : session
+session --> circuit : circuit
+session --> history : history
+session --> engine : engine
+history --> addH : undo[1]
+history --> addCnot : undo[0]
+addH --> circuit : receiver
+addCnot --> circuit : receiver
+@enduml

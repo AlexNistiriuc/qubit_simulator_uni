@@ -11,7 +11,7 @@
    <padding>
       <Insets bottom="20" left="20" right="20" top="20" />
    </padding>
-   <Label text="Benvenuto nel Qubit Simulator" />
+   <Label text="Qubit Simulator · 1 e 2 qubit" />
    <Button fx:id="iniziaButton" onAction="#onIniziaClicked" text="Inizia" />
    <ImageView fitHeight="150.0" fitWidth="200.0" pickOnBounds="true" preserveRatio="true">
       <image>

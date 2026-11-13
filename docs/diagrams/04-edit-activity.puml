@@ -1,0 +1,21 @@
+@startuml
+start
+:Mostra circuito dalla sessione;
+if (Azione richiesta?) then (modifica)
+  :Crea AddGateCommand,\nRemoveGateCommand o ClearCircuitCommand;
+  :Esegui comando;
+  if (Riuscito?) then (sì)
+    :push undo;\nclear redo;
+  else (no)
+    :Mantieni cronologia invariata;
+  endif
+elseif (Annulla disponibile?) then (undo)
+  :undo.peek().undo();
+  :Sposta il comando\nda undo a redo;
+else (redo disponibile)
+  :redo.peek().execute();
+  :Sposta il comando\nda redo a undo;
+endif
+:Ridisegna dalla sessione;
+stop
+@enduml

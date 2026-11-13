@@ -1,80 +1,39 @@
 package org.example.qubit.model.math;
 
-public class Complex {
-    double real;
-    double imaginary;
+/** Immutable complex value. Exact equality is distinct from numerical tolerance. */
+public record Complex(double real, double imaginary) {
+    public static final Complex ZERO = new Complex(0, 0);
+    public static final Complex ONE = new Complex(1, 0);
 
-    public Complex(double real, double imaginary) {
-        this.real = real;
-        this.imaginary = imaginary;
+    public Complex {
+        if (!Double.isFinite(real) || !Double.isFinite(imaginary)) {
+            throw new IllegalArgumentException("Le componenti devono essere finite");
+        }
+        // Canonicalize signed zero for a consistent equals/hashCode contract.
+        if (real == 0) real = 0;
+        if (imaginary == 0) imaginary = 0;
     }
 
-    public double getReal() {
-        return real;
+    public double getReal() { return real; }
+    public double getImaginary() { return imaginary; }
+    public static Complex sum(Complex a, Complex b) {
+        return new Complex(a.real + b.real, a.imaginary + b.imaginary);
     }
-
-    public void setReal(double real) {
-        this.real = real;
+    public static Complex difference(Complex a, Complex b) {
+        return new Complex(a.real - b.real, a.imaginary - b.imaginary);
     }
-
-    public double getImaginary() {
-        return imaginary;
+    public static Complex product(Complex a, Complex b) {
+        return new Complex(a.real * b.real - a.imaginary * b.imaginary,
+                a.real * b.imaginary + a.imaginary * b.real);
     }
-
-    public void setImaginary(double imaginary) {
-        this.imaginary = imaginary;
+    public static Complex division(Complex a, Complex b) {
+        double denominator = b.normSquared();
+        if (denominator == 0) throw new ArithmeticException("Divisione per zero");
+        return new Complex((a.real * b.real + a.imaginary * b.imaginary) / denominator,
+                (a.imaginary * b.real - a.real * b.imaginary) / denominator);
     }
-
-    @Override
-    public boolean equals(Object o) {
-        if (!(o instanceof Complex that)) return false;
-        return Double.compare(getReal(), that.getReal()) == 0 && Double.compare(getImaginary(), that.getImaginary()) == 0;
-    }
-
-    static Complex sum(Complex a, Complex b) {
-        double alpha = a.getReal() + b.getReal();
-        double beta = a.getImaginary() + b.getImaginary();
-        return new Complex(alpha, beta);
-    }
-
-    static Complex difference(Complex a, Complex b) {
-        double alpha = a.getReal() - b.getReal();
-        double beta = a.getImaginary() - b.getImaginary();
-        return new Complex(alpha, beta);
-    }
-
-    static Complex product(Complex a, Complex b) {
-        double alpha = a.getReal() * b.getReal() - a.getImaginary() * b.getImaginary();
-        double beta = a.getReal() * b.getImaginary() + a.getImaginary() * b.getReal();
-        return new Complex(alpha, beta);
-    }
-
-    static Complex division(Complex a, Complex b) {
-        double denominator = Math.pow(b.getReal(), 2) + Math.pow(b.getImaginary(), 2);
-        double alpha = a.getReal() * b.getReal() + a.getImaginary() * b.getImaginary();
-        double beta = -1 * a.getReal() * b.getImaginary() + a.getImaginary() * b.getReal();
-        return new Complex(alpha/denominator, beta/denominator);
-    }
-
-    public Complex coniugate() {
-        return new Complex(getReal(), -getImaginary());
-    }
-
-    public Complex pow2() {
-        double a = Math.pow(getReal(), 2) - Math.pow(getImaginary(), 2);
-        double b = 2 * getReal() * getImaginary();
-        return new Complex(a, b);
-    }
-
-    public double norm() {
-        return Math.sqrt(Math.pow(getReal(), 2) + Math.pow(getImaginary(), 2));
-    }
-
-    @Override
-    public String toString() {
-        return "ComplexNumber{" +
-                "real=" + real +
-                ", imaginary=" + imaginary +
-                '}';
-    }
+    public Complex conjugate() { return new Complex(real, -imaginary); }
+    public Complex pow2() { return product(this, this); }
+    public double normSquared() { return real * real + imaginary * imaginary; }
+    public double norm() { return Math.hypot(real, imaginary); }
 }

@@ -1,46 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.*?>
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.chart.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
-
-<StackPane xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.qubit.controller.HistogramController">
-
-    <BarChart fx:id="barChart" prefHeight="500.0" prefWidth="600.0">
-        <xAxis>
-            <CategoryAxis fx:id="xAxis" />
-        </xAxis>
-        <yAxis>
-            <NumberAxis fx:id="yAxis" />
-        </yAxis>
-      <StackPane.margin>
-         <Insets top="40.0" />
-      </StackPane.margin>
-    </BarChart>
-   <Button layoutX="437.0" layoutY="15.0" mnemonicParsing="false" nodeOrientation="LEFT_TO_RIGHT" onAction="#handleRetake" text="Ricalcolo" textAlignment="CENTER" StackPane.alignment="TOP_LEFT">
-      <StackPane.margin>
-         <Insets left="10.0" top="10.0" />
-      </StackPane.margin>
-   </Button>
-   <Text strokeType="OUTSIDE" strokeWidth="0.0" text="Risultati Quantistici" StackPane.alignment="TOP_CENTER">
-      <StackPane.margin>
-         <Insets top="10.0" />
-      </StackPane.margin>
-      <font>
-         <Font size="24.0" />
-      </font>
-   </Text>
-   <Button mnemonicParsing="false" onAction="#handleBack" text="Indietro" StackPane.alignment="TOP_RIGHT">
-      <StackPane.margin>
-         <Insets right="75.0" top="10.0" />
-      </StackPane.margin>
-   </Button>
-   <Button layoutX="442.0" layoutY="20.0" mnemonicParsing="false" onAction="#handleExit" text="Esci" StackPane.alignment="TOP_RIGHT">
-      <StackPane.margin>
-         <Insets right="10.0" top="10.0" />
-      </StackPane.margin>
-   </Button>
-
-</StackPane>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.qubit.controller.HistogramController">
+    <padding><Insets top="24" right="28" bottom="24" left="28"/></padding>
+    <top><VBox spacing="8">
+        <Label text="Dalla probabilità ai risultati" styleClass="title"/>
+        <Label fx:id="probabilityLabel" wrapText="true"/>
+        <Label fx:id="countsLabel" wrapText="true" styleClass="muted"/>
+    </VBox></top>
+    <center><BarChart fx:id="barChart" animated="false">
+        <xAxis><CategoryAxis label="Stato misurato"/></xAxis>
+        <yAxis><NumberAxis fx:id="yAxis" label="Numero di risultati"/></yAxis>
+    </BarChart></center>
+    <bottom><HBox spacing="10" alignment="CENTER_LEFT">
+        <Button fx:id="backButton" text="Modifica circuito" onAction="#handleBack"/>
+        <Button fx:id="retakeButton" text="Ripeti le 1000 prove" onAction="#handleRetake" styleClass="primary"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Esci" onAction="#handleExit"/>
+    </HBox></bottom>
+</BorderPane>

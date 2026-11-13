@@ -1,64 +1,41 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.control.Button?>
-<?import javafx.scene.control.MenuButton?>
-<?import javafx.scene.control.MenuItem?>
-<?import javafx.scene.effect.Bloom?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.image.ImageView?>
-<?import javafx.scene.layout.BorderPane?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
-<?import javafx.scene.control.ScrollPane?>
-
-<BorderPane prefHeight="250" prefWidth="600" xmlns="http://javafx.com/javafx/21.0.8" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.example.qubit.controller.SimulatorController">
-
-    <top>
-        <VBox alignment="CENTER" prefHeight="83.0" prefWidth="580.0" spacing="10">
-            <MenuButton text="Aggiungi Gate">
-                <items>
-                    <MenuItem fx:id="hGate" text="H" onAction="#handleAddGate"/>
-                    <MenuItem fx:id="xGate" text="X" onAction="#handleAddGate"/>
-                    <MenuItem fx:id="zGate" text="Z" onAction="#handleAddGate"/>
-                    <MenuItem fx:id="yGate" text="Y" onAction="#handleAddGate"/>
-                </items>
-            </MenuButton>
-            <Button text="Misura" onAction="#handleMeasure"/>
-        </VBox>
-    </top>
-
-    <left>
-        <!-- Contenitore per l'immagine start con padding corretto -->
-        <VBox>
-            <padding>
-                <Insets top="10" right="10" bottom="10" left="10"/>
-            </padding>
-            <ImageView fx:id="startImageView" fitHeight="117.0" fitWidth="248.0" pickOnBounds="true" preserveRatio="true">
-                <image>
-                    <Image url="@circuit-imgs/start.png" />
-                </image>
-                <effect>
-                    <Bloom />
-                </effect>
-            </ImageView>
-        </VBox>
-    </left>
-
-    <center>
-        <!-- ScrollPane con i gate -->
-        <ScrollPane fitToHeight="true" fitToWidth="false" hbarPolicy="AS_NEEDED" vbarPolicy="NEVER" prefHeight="150">
-            <content>
-                <HBox fx:id="gateLine" alignment="CENTER_LEFT" spacing="5">
-                    <padding>
-                        <Insets top="10" right="10" bottom="10" left="10"/>
-                    </padding>
-                </HBox>
-            </content>
-        </ScrollPane>
-    </center>
-
-    <padding>
-        <Insets top="10" right="10" bottom="10" left="10"/>
-    </padding>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="org.example.qubit.controller.SimulatorController">
+    <padding><Insets top="24" right="28" bottom="24" left="28"/></padding>
+    <top><VBox spacing="12">
+        <Label text="Costruisci il tuo circuito" styleClass="title"/>
+        <Label text="Prepara 1 o 2 qubit, applica le operazioni e misura 1000 volte." wrapText="true"/>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Qubit"/><ComboBox fx:id="qubitCount" prefWidth="70"/>
+            <Label text="Target del gate: q"/><ComboBox fx:id="targetQubit" prefWidth="70"/>
+            <HBox fx:id="gatePalette" spacing="6"/>
+        </HBox>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="Controllo → target"/>
+            <ComboBox fx:id="cnotDirection" prefWidth="130"/>
+            <Button fx:id="cnotButton" text="Aggiungi CNOT" onAction="#handleCnot"/>
+        </HBox>
+    </VBox></top>
+    <center><VBox alignment="CENTER_LEFT" spacing="14">
+        <Label text="Sequenza temporale: da sinistra a destra →" styleClass="muted"/>
+        <HBox alignment="CENTER_LEFT" spacing="16">
+            <VBox fx:id="registerLabels" spacing="8"/>
+            <ScrollPane fitToHeight="true" HBox.hgrow="ALWAYS" hbarPolicy="AS_NEEDED" vbarPolicy="NEVER">
+                <content><HBox fx:id="gateLine" alignment="CENTER_LEFT" spacing="10" minHeight="90"/></content>
+            </ScrollPane>
+        </HBox>
+        <Label fx:id="circuitSummary"/>
+        <Label text="Ogni blocco indica i qubit coinvolti. Clicca per rimuoverlo." wrapText="true" styleClass="muted"/>
+        <Label text="q0 è il bit a sinistra: |q0 q1⟩. Cambiare registro a circuito vuoto azzera Annulla/Ripristina." wrapText="true" styleClass="muted"/>
+    </VBox></center>
+    <bottom><HBox spacing="10" alignment="CENTER_LEFT">
+        <Button fx:id="undoButton" text="Annulla" onAction="#handleUndo"/>
+        <Button fx:id="redoButton" text="Ripristina" onAction="#handleRedo"/>
+        <Button fx:id="clearButton" text="Svuota" onAction="#handleClear"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="measureButton" text="Misura · 1000 prove" onAction="#handleMeasure" styleClass="primary"/>
+    </HBox></bottom>
 </BorderPane>

@@ -1,38 +1,26 @@
 package org.example.qubit;
 
 import javafx.application.Application;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
+import org.example.qubit.application.SimulatorSession;
+import org.example.qubit.simulation.StateVectorSimulator;
+import org.example.qubit.ui.Navigator;
+import java.util.Random;
 
-import java.awt.*;
-
-public class MainApp extends Application {
-    @Override
-    public void start(Stage stage) throws Exception {
-        try {
-            FXMLLoader loader = new FXMLLoader();
-            loader.setLocation(getClass().getResource("/org/example.qubit/home-view.fxml"));
-
-            if (loader.getLocation() == null) {
-                throw new RuntimeException("FXML file not found in classpath");
-            }
-
-            Scene scene = new Scene(loader.load(), 400, 300);
-            scene.getStylesheets().add(getClass().getResource("/org/example.qubit/style.css").toExternalForm());
-
-            stage.setScene(scene);
-            stage.setTitle("Qubit Simulator");
-            stage.getIcons().add(new javafx.scene.image.Image(getClass().getResourceAsStream("/org/example.qubit/icon/icon.png")));
-            stage.show();
-        } catch (Exception e) {
-            System.err.println("Error during application start:");
-            e.printStackTrace();
-            throw e;
-        }
+/** Composition root: concrete dependencies are selected in this one place. */
+public final class MainApp extends Application {
+    private Navigator navigator;
+    @Override public void start(Stage stage) {
+        // java.util.Random works even in runtimes without jdk.random (e.g. IntelliJ JBR).
+        var simulator = new StateVectorSimulator(new Random()::nextDouble);
+        var session = new SimulatorSession(simulator);
+        navigator = new Navigator(stage, session);
+        stage.setMinWidth(960);
+        stage.setMinHeight(600);
+        stage.getIcons().add(new Image(getClass().getResourceAsStream("/org/example.qubit/icon/icon.png")));
+        navigator.showHome();
     }
-
-    public static void main(String[] args) {
-        launch(args);
-    }
+    @Override public void stop() { if (navigator != null) navigator.shutdown(); }
+    public static void main(String[] args) { launch(args); }
 }
