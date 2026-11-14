@@ -63,6 +63,14 @@ public final class FxSmokeTest {
         }
         throw new AssertionError("Timeout: istogramma non caricato");
     }
+    private static void expectFailure(Class<? extends Throwable> expected, Runnable action) {
+        try { action.run(); }
+        catch (Throwable error) {
+            if (expected.isInstance(error)) return;
+            throw new AssertionError("Eccezione inattesa", error);
+        }
+        throw new AssertionError("Eccezione attesa: " + expected.getSimpleName());
+    }
     private static void verifyWorkerFailuresAndCancellation() throws Exception {
         CountDownLatch failed = new CountDownLatch(1);
         MeasurementRunner failing = fx(() -> {
@@ -79,6 +87,14 @@ public final class FxSmokeTest {
         });
         check(failed.await(10, TimeUnit.SECONDS), "Callback errore assente");
         check(fx(() -> !failing.runningProperty().get()), "Errore lascia occupata la UI");
+        expectFailure(IllegalStateException.class, () -> failing.measure(result -> {}, error -> {}));
+        expectFailure(IllegalStateException.class, failing::cancel);
+        fx(() -> {
+            expectFailure(NullPointerException.class, () -> failing.measure(null, error -> {}));
+            expectFailure(NullPointerException.class, () -> failing.measure(result -> {}, null));
+            check(!failing.runningProperty().get(), "Input invalido altera lo stato del coordinatore");
+            return null;
+        });
 
         CountDownLatch entered = new CountDownLatch(1), release = new CountDownLatch(1), done = new CountDownLatch(1);
         AtomicInteger calls = new AtomicInteger();
@@ -140,6 +156,18 @@ public final class FxSmokeTest {
                 navigator.showHome();
                 click("iniziaButton");
                 check(node("gateLine") != null, "Editor FXML non caricato");
+                ((ComboBox<Integer>) node("targetQubit")).setValue(1);
+                click("add-X");
+                check(session.snapshot().operations().equals(List.of(new SingleQubitGate(Gate.X, 1))),
+                        "Il target selezionato non viene applicato");
+                click("remove-0");
+                ((ComboBox<String>) node("cnotDirection")).getSelectionModel().select(1);
+                click("cnotButton");
+                check(session.snapshot().operations().equals(List.of(new ControlledNot(1, 0))),
+                        "La direzione CNOT selezionata non viene applicata");
+                click("remove-0");
+                ((ComboBox<Integer>) node("targetQubit")).setValue(0);
+                ((ComboBox<String>) node("cnotDirection")).getSelectionModel().selectFirst();
                 click("add-H"); click("cnotButton");
                 check(session.snapshot().operations().size() == 2, "Circuito Bell non costruito");
                 click("undoButton"); click("redoButton");

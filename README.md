@@ -6,7 +6,7 @@ Simulatore didattico Java 21/JavaFX per circuiti a **uno e due qubit**, con gate
 
 ```sh
 ./run.sh           # avvia l'applicazione
-./test.sh          # 35 test del nucleo, offline e senza JavaFX
+./test.sh          # 37 test del nucleo, offline e senza JavaFX
 ./ui-test.sh       # test d'integrazione, apre una finestra temporanea
 ```
 
@@ -29,26 +29,27 @@ q0 è il bit a sinistra in `|q0 q1⟩`. Le operazioni si applicano da sinistra a
 
 - [Guida dai principi primi, passo per passo](docs/GUIDA_PASSO_PASSO.md): percorso per comprendere le scelte e leggere il codice.
 - [Elaborato di ingegneria del software](docs/ELABORATO.md): motivazione, requisiti, 3 casi d'uso, 5 diagrammi di design, pattern, SOLID, clean architecture e tracciabilità.
+- [Revisione di codice, UML e tesina](docs/REVISIONE.md): difetti riprodotti, correzioni e verifiche eseguite.
 - [Confronto con la tesina di riferimento](docs/BENCHMARK.md): benchmark editoriale, differenze e miglioramenti applicati.
 - [Registro delle decisioni](docs/DECISIONI.md): alternative, motivazioni e compromessi.
 - [Test e validazione](docs/TESTING.md): comandi, casi verificati e limiti delle evidenze.
-- [Diagrammi](docs/diagrams): sorgenti PlantUML, figure PNG e SVG. Le figure sono generate con `python3 docs/diagrams/render.py` usando matplotlib; i `.puml` si possono elaborare separatamente con PlantUML.
+- [Diagrammi](docs/diagrams): sorgenti PlantUML, figure PNG e SVG. Le figure PNG/SVG sono generate direttamente dai `.puml` con `python3 docs/diagrams/render.py --jar /percorso/plantuml.jar`; non servono matplotlib o Graphviz.
 
 ## Sorgente LaTeX della tesina
 
 [tesina.tex](tesina.tex) contiene frontespizio, abstract, indice, modello matematico, requisiti, casi d'uso, diagrammi, pattern, SOLID, test e riferimenti. Abstract e introduzione spiegano che il progetto di Programmazione a Oggetti è stato aggiornato sia nel design sia nelle funzionalità, passando dal singolo qubit al supporto di uno o due qubit.
 
-Compila dalla radice del repository con una distribuzione LaTeX dotata di pdfLaTeX:
+Per compilare dalla radice del repository con Tectonic o pdfLaTeX disponibili nel PATH:
 
 ```sh
-mkdir -p target/latex
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory=target/latex tesina.tex
-pdflatex -interaction=nonstopmode -halt-on-error -output-directory=target/latex tesina.tex
+./build-thesis.sh
 ```
 
-Il secondo passaggio aggiorna indice e riferimenti. Il PDF viene scritto in `target/latex/tesina.pdf`. Su Overleaf carica `tesina.tex` insieme alle cartelle `docs/diagrams` e `docs/images`, mantieni i percorsi e scegli pdfLaTeX. Compila i dati personali nelle macro iniziali `Ateneo`, `Autore`, `Matricola` e `AnnoAccademico`.
+In alternativa puoi indicare un eseguibile Tectonic locale con `TECTONIC_BIN=/percorso/tectonic ./build-thesis.sh`. Lo script non installa compilatori: conserva log e intermedi in `target/latex` e scrive il PDF in [output/pdf/tesina.pdf](output/pdf/tesina.pdf). La prima compilazione con Tectonic può scaricare i pacchetti LaTeX necessari.
 
-Il sorgente è modificabile autonomamente; non viene generato durante l'avvio dell'applicazione. Nell'ambiente locale di preparazione non è disponibile un motore LaTeX: struttura, riferimenti e immagini sono stati controllati staticamente, mentre compilazione e impaginazione del PDF restano da verificare.
+Su Overleaf carica `tesina.tex` insieme alle cartelle `docs/diagrams` e `docs/images`, mantieni i percorsi e scegli pdfLaTeX. Compila i dati personali nelle macro iniziali `Ateneo`, `Autore`, `Matricola` e `AnnoAccademico`.
+
+Il sorgente è modificabile autonomamente. Il PDF è stato compilato con Tectonic 0.17.0, controllato nel log e verificato sulle pagine renderizzate. Il ramo pdfLaTeX del sorgente è previsto ma non è stato eseguito in questa revisione. Per controllare collegamenti, estratti di codice e risorse usa `python3 scripts/check_docs.py`.
 
 ## Struttura
 

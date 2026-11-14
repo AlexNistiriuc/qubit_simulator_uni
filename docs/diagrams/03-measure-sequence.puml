@@ -1,12 +1,29 @@
 @startuml
-actor Studente
-participant SimulatorController as UI
-participant Navigator as N
-participant MeasurementRunner as R
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #294F7A
+skinparam classBackgroundColor #F6F8FC
+skinparam classBorderColor #294F7A
+skinparam objectBackgroundColor #F6F8FC
+skinparam objectBorderColor #294F7A
+skinparam activityBackgroundColor #F6F8FC
+skinparam activityBorderColor #294F7A
+skinparam stateBackgroundColor #F6F8FC
+skinparam stateBorderColor #294F7A
+skinparam sequenceParticipantBackgroundColor #F6F8FC
+skinparam sequenceParticipantBorderColor #294F7A
+skinparam dpi 170
+skinparam maxMessageSize 140
+hide footbox
+participant "Editor\n:SimulatorController" as UI
+participant "Navigatore\n:Navigator" as N
+participant "Runner\n:MeasurementRunner" as R
 participant "Task / worker" as T
-participant SimulatorSession as S
-participant "engine: SimulationEngine" as E
-Studente -> UI : Misura
+participant "Sessione\n:SimulatorSession" as S
+participant "Motore\n:SimulationEngine" as E
 UI -> N : measure()
 N -> R : measure(onSuccess, onFailure)
 R -> S : snapshot()
@@ -17,21 +34,21 @@ R ->> T : start()
 activate T
 T -> S : measure(snapshot, 1000)
 S -> E : measure(snapshot, 1000)
-loop per ogni operazione, da sinistra a destra
+loop operazioni in ordine
   E -> E : state = operation.apply(state)
 end
 E -> E : campiona 1000 preparazioni
 alt successo
   E --> S : MeasurementResult
   S --> T : MeasurementResult
-  T -->> R : succeeded (sul thread FX)
+  T -->> R : succeeded (thread FX)
   R -> R : finish(): running = false
   R -> N : onSuccess(result)
-  N -> N : carica HistogramController via FXML
+  N -> N : carica vista risultati
 else errore
   E --> S : eccezione
   S --> T : propaga eccezione
-  T -->> R : failed (sul thread FX)
+  T -->> R : failed (thread FX)
   R -> R : finish(): running = false
   R -> N : onFailure(error)
   N -> N : mostra Alert

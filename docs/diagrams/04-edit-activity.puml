@@ -1,7 +1,24 @@
 @startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #294F7A
+skinparam classBackgroundColor #F6F8FC
+skinparam classBorderColor #294F7A
+skinparam objectBackgroundColor #F6F8FC
+skinparam objectBorderColor #294F7A
+skinparam activityBackgroundColor #F6F8FC
+skinparam activityBorderColor #294F7A
+skinparam stateBackgroundColor #F6F8FC
+skinparam stateBorderColor #294F7A
+skinparam sequenceParticipantBackgroundColor #F6F8FC
+skinparam sequenceParticipantBorderColor #294F7A
+skinparam dpi 170
 start
 :Mostra circuito dalla sessione;
-if (Azione richiesta?) then (modifica)
+if (Azione scelta?) then (modifica)
   :Crea AddGateCommand,\nRemoveGateCommand o ClearCircuitCommand;
   :Esegui comando;
   if (Riuscito?) then (sì)
@@ -9,12 +26,20 @@ if (Azione richiesta?) then (modifica)
   else (no)
     :Mantieni cronologia invariata;
   endif
-elseif (Annulla disponibile?) then (undo)
-  :undo.peek().undo();
-  :Sposta il comando\nda undo a redo;
-else (redo disponibile)
-  :redo.peek().execute();
-  :Sposta il comando\nda redo a undo;
+elseif (Azione scelta?) then (annulla)
+  if (Undo disponibile?) then (sì)
+    :undo.peek().undo();
+    :Sposta il comando\nda undo a redo;
+  else (no)
+    :Nessuna modifica;
+  endif
+else (ripristina)
+  if (Redo disponibile?) then (sì)
+    :redo.peek().execute();
+    :Sposta il comando\nda redo a undo;
+  else (no)
+    :Nessuna modifica;
+  endif
 endif
 :Ridisegna dalla sessione;
 stop

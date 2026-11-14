@@ -138,6 +138,14 @@ class SimulationTest {
         assertThrows(UnsupportedOperationException.class, () -> result.counts().set(0, 9));
         assertThrows(UnsupportedOperationException.class, () -> result.probabilities().set(0, 0.5));
     }
+    @Test void operationCannotChangeRegisterDimension() {
+        QuantumOperation invalid = new QuantumOperation() {
+            public StateVector apply(StateVector state) { return StateVector.zero(1); }
+            public List<Integer> targets() { return List.of(0); }
+            public String label() { return "Invalid dimension"; }
+        };
+        assertThrows(IllegalStateException.class, () -> simulator.evolve(circuit(2, invalid)));
+    }
     @Test void interruptedWorkStopsAndPreservesInterrupt() {
         Thread.currentThread().interrupt();
         try {

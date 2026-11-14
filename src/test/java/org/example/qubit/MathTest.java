@@ -17,6 +17,21 @@ class MathTest {
         assertEquals(5.0 / 17, quotient.real(), 1e-12);
         assertEquals(14.0 / 17, quotient.imaginary(), 1e-12);
     }
+    @Test void divisionHandlesExtremeFiniteOperands() {
+        for (double value : new double[] {1e-300, 1e308, Double.MIN_VALUE, Double.MAX_VALUE}) {
+            Complex operand = new Complex(value, value);
+            Complex quotient = Complex.division(operand, operand);
+            assertEquals(1, quotient.real(), 1e-15);
+            assertEquals(0, quotient.imaginary(), 1e-15);
+        }
+        Complex phase = Complex.division(new Complex(1e308, -1e308), new Complex(1e308, 1e308));
+        assertEquals(0, phase.real(), 1e-15);
+        assertEquals(-1, phase.imaginary(), 1e-15);
+        Complex large = Complex.division(Complex.ONE, new Complex(1e-200, 0));
+        assertEquals(1e200, large.real(), 1e185);
+        Complex small = Complex.division(Complex.ONE, new Complex(Double.MAX_VALUE, 0));
+        assertEquals(1 / Double.MAX_VALUE, small.real(), 4 * Double.MIN_VALUE);
+    }
     @Test void zeroAndNonFiniteValuesAreRejected() {
         assertThrows(ArithmeticException.class, () -> Complex.division(Complex.ONE, Complex.ZERO));
         assertThrows(IllegalArgumentException.class, () -> new Complex(Double.NaN, 0));

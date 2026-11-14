@@ -15,7 +15,10 @@ public final class StateVectorSimulator implements SimulationEngine {
         StateVector state = StateVector.zero(circuit.qubitCount());
         for (QuantumOperation operation : circuit.operations()) {
             checkInterrupted();
-            state = operation.apply(state);
+            state = Objects.requireNonNull(operation.apply(state), "L'operazione non ha restituito uno stato");
+            if (state.qubitCount() != circuit.qubitCount()) {
+                throw new IllegalStateException("L'operazione ha modificato il numero di qubit del registro");
+            }
         }
         return state;
     }

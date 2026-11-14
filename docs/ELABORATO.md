@@ -6,7 +6,7 @@
 
 Questo elaborato descrive la progettazione e la verifica di un simulatore didattico di circuiti quantistici a uno e due qubit. Lo Studente compone operazioni locali e controllate, corregge la sequenza tramite annullamento e ripristino e confronta le probabilità teoriche con i conteggi di prove indipendenti. Il problema di design consiste nel mantenere coerenti matematica, stato dell'editor, navigazione e calcolo asincrono senza accoppiare il dominio a JavaFX.
 
-La soluzione separa valori e trasformazioni quantistiche, casi d'uso applicativi e adapter grafici. Strategy incapsula le trasformazioni dello stato, Command rende reversibili le modifiche e Facade offre ai controller un accesso coerente alla sessione. Il contributo caratterizzante è il registro congiunto a due qubit, che consente di preparare e verificare uno stato di Bell. La verifica comprende 35 metodi di test del nucleo e un percorso di integrazione JavaFX con controlli su successo, errore, isolamento dei dati e cancellazione. Il perimetro resta limitato a stati puri, misura finale e dati in memoria.
+La soluzione separa valori e trasformazioni quantistiche, casi d'uso applicativi e adapter grafici. Strategy incapsula le trasformazioni dello stato, Command rende reversibili le modifiche e Facade offre ai controller un accesso coerente alla sessione. Il contributo caratterizzante è il registro congiunto a due qubit, che consente di preparare e verificare uno stato di Bell. La verifica comprende 37 metodi di test del nucleo e un percorso di integrazione JavaFX con controlli su successo, errore, isolamento dei dati e cancellazione. Il perimetro resta limitato a stati puri, misura finale e dati in memoria.
 
 ## Percorso di lettura
 
@@ -28,11 +28,13 @@ I numeri di pagina seguenti sono quelli fisici del PDF, contando anche eventuali
 
 | Fonte locale | Parti utilizzate | Applicazione al progetto |
 |---|---|---|
-| [Ingegneria del software.pdf](../../Ingegneria%20del%20software.pdf) | pp. 11–15, 22–26, 41–42 | Pattern, SOLID, separazione delle policy dai dettagli, livelli di test |
-| [IS.pdf](../../IS.pdf) | pp. 1–2, 4–10, 14–15, 22–23 | Requisiti, architettura, principi e verifica |
-| [Riassunto design pattern](../../design-pattern-riassunto-ingegneria-del-software-e-lab-30-75-caratteri.pdf) | pp. 2–4, 6–10, 12–13 | Intento, partecipanti e costi di Strategy, Observer, Command e Facade |
-| [design pattern.pdf](../../design%20pattern.pdf) | pp. 1–4 | Riepilogo didattico delle famiglie di pattern |
-| [Domande e prove d'esame](../../domande-is-riassunto-ingegneria-software-e-lab-prove-desame.pdf) | pp. 4–5, 19–20, 33–36 | Coesione, accoppiamento, SOLID, partizioni e valori limite |
+| *Ingegneria del software.pdf* | pp. 11–15, 22–26, 41–42 | Pattern, SOLID, separazione delle policy dai dettagli, livelli di test |
+| *IS.pdf* | pp. 1–2, 4–10, 14–15, 22–23 | Requisiti, architettura, principi e verifica |
+| *Riassunto design pattern* | pp. 2–4, 6–10, 12–13 | Intento, partecipanti e costi di Strategy, Observer, Command e Facade |
+| *design pattern.pdf* | pp. 1–4 | Riepilogo didattico delle famiglie di pattern |
+| *Domande e prove d'esame* | pp. 4–5, 19–20, 33–36 | Coesione, accoppiamento, SOLID, partizioni e valori limite |
+
+I materiali del corso sono file locali nella cartella superiore del progetto e non sono distribuiti nel repository; i nomi e le pagine consentono di identificarli senza collegamenti relativi non validi su GitHub.
 
 La teoria orienta le decisioni, mentre il codice e i test ne costituiscono l'evidenza nel progetto. Alcune formulazioni degli appunti richiedono precisione: una factory callback non è automaticamente Factory Method; creare una sola sessione non implica Singleton; un diagramma degli stati non implica l'implementazione del pattern State. Inoltre, funzionale/non funzionale e black-box/white-box sono classificazioni diverse: gli appunti di IS contengono formulazioni non uniformi a p. 22. Un test unitario può verificare il comportamento pubblico senza dipendere dalla struttura interna.
 
@@ -199,19 +201,19 @@ Il diagramma mostra il confine di estensione più importante. `SingleQubitGate` 
 
 ![Oggetti a runtime](diagrams/02-runtime-objects.png)
 
-Qui i rettangoli rappresentano **istanze**, con nome `istanza:Tipo` sottolineato. L'editor e il navigatore puntano alla stessa sessione; la sessione mantiene circuito, motore e cronologia. I comandi conservano il riferimento al circuito su cui operano. Quando si cambia vista viene ricreato il controller, mentre la sessione sopravvive. Questo diagramma risponde a una domanda che quello delle classi non risolve: “quali oggetti sono effettivamente condivisi?”. Il sorgente PlantUML comprende anche il comando H omesso nell'immagine per leggibilità.
+Qui i rettangoli rappresentano **istanze**, con nome `istanza:Tipo` sottolineato. L'editor e il navigatore puntano alla stessa sessione; la sessione mantiene circuito, motore e cronologia. I comandi conservano il riferimento al circuito su cui operano. Quando si cambia vista viene ricreato il controller, mentre la sessione sopravvive. Questo diagramma risponde a una domanda che quello delle classi non risolve: “quali oggetti sono effettivamente condivisi?”. La figura e il sorgente PlantUML includono entrambi i comandi H e CNOT presenti nella cronologia.
 
 ### D3 — Sequence diagram della misura
 
 ![Sequenza della misura](diagrams/03-measure-sequence.png)
 
-Il coordinatore acquisisce lo snapshot **prima** di avviare il Task. Il worker usa quello snapshot e non legge la lista mutabile dell'editor. Il motore restituisce il risultato; JavaFX consegna `succeeded` sul thread grafico. Il coordinatore libera lo stato occupato prima di chiamare il navigatore. Il diagramma PNG evidenzia il percorso di successo; il sorgente PlantUML documenta anche il ramo di errore. Questo ordine evita accessi concorrenti all'editor e aggiornamenti grafici dal worker.
+Il coordinatore acquisisce lo snapshot **prima** di avviare il Task. Il worker usa quello snapshot e non legge la lista mutabile dell'editor. Il motore restituisce il risultato; JavaFX consegna `succeeded` sul thread grafico. Il coordinatore libera lo stato occupato prima di chiamare il navigatore. Il diagramma presenta sia il percorso di successo sia il ramo di errore, mediante un frammento alternativo. Questo ordine evita accessi concorrenti all'editor e aggiornamenti grafici dal worker.
 
 ### D4 — Activity diagram della cronologia
 
 ![Attività di editing](diagrams/04-edit-activity.png)
 
-La decisione iniziale distingue tre percorsi alternativi: nuova modifica, annullamento, ripristino. Non sono attività parallele. Dopo una nuova modifica riuscita il comando entra nello stack Undo e lo stack Redo viene svuotato. Undo e Redo spostano lo stesso oggetto comando solo dopo il successo dell'operazione. Il nodo di merge riunisce i percorsi alternativi prima del ridisegno. I controlli non disponibili sono disabilitati; il sorgente specifica il ramo di fallimento della modifica.
+La decisione iniziale distingue tre percorsi alternativi: nuova modifica, annullamento, ripristino. Non sono attività parallele. Dopo una nuova modifica riuscita il comando entra nello stack Undo e lo stack Redo viene svuotato. Undo e Redo spostano lo stesso oggetto comando solo dopo il successo dell'operazione. Il nodo di merge riunisce i percorsi alternativi prima del ridisegno. Il diagramma distingue l'azione scelta dalla sua disponibilità e rappresenta anche il ramo di fallimento della modifica; nella UI i controlli non disponibili sono disabilitati.
 
 ### D5 — State diagram del coordinatore
 
@@ -219,7 +221,7 @@ La decisione iniziale distingue tre percorsi alternativi: nuova modifica, annull
 
 Gli stati descrivono il comportamento del coordinatore, non una gerarchia di classi State. Da Pronto una richiesta avvia il calcolo. In calcolo una nuova richiesta è ignorata. Successo, Fallimento e Annullato sono esiti transitori: `finish()` ripristina `running=false`, e successivamente viene eseguita l'eventuale callback. La chiusura può richiedere la cancellazione; il worker è anche daemon e non deve mantenere in vita il processo.
 
-Le sei figure complessive comprendono **un diagramma dei casi d'uso e cinque diagrammi di design**. I `.puml` sono sorgenti UML modificabili; PNG e SVG sono figure esplicative generate localmente, con dettagli ridotti dichiarati nel testo.
+Le sei figure complessive comprendono **un diagramma dei casi d'uso e cinque diagrammi di design**. I `.puml` sono sorgenti UML modificabili; PNG e SVG sono generati direttamente dagli stessi sorgenti PlantUML, senza un secondo disegno manuale da mantenere.
 
 ## 7. Pattern: problema, partecipanti, beneficio e costo
 
@@ -238,13 +240,16 @@ Le sei figure complessive comprendono **un diagramma dei casi d'uso e cinque dia
         StateVector state = StateVector.zero(circuit.qubitCount());
         for (QuantumOperation operation : circuit.operations()) {
             checkInterrupted();
-            state = operation.apply(state);
+            state = Objects.requireNonNull(operation.apply(state), "L'operazione non ha restituito uno stato");
+            if (state.qubitCount() != circuit.qubitCount()) {
+                throw new IllegalStateException("L'operazione ha modificato il numero di qubit del registro");
+            }
         }
         return state;
     }
 ```
 
-Il riferimento `operation` ha tipo astratto; il dispatch seleziona il comportamento concreto. La chiamata `checkInterrupted()` appartiene al controllo del calcolo e non altera il contratto matematico della trasformazione.
+Il motore verifica anche che la strategia restituisca uno stato e non cambi la dimensione del registro: violare questo contratto produce un errore esplicito. Il riferimento `operation` ha tipo astratto; il dispatch seleziona il comportamento concreto. La chiamata `checkInterrupted()` appartiene al controllo del calcolo e non altera il contratto matematico della trasformazione.
 
 **Beneficio:** estensione e test separati delle trasformazioni. **Costo:** un'interfaccia e oggetti per le operazioni. Il catalogo dei gate della UI resta esplicito: aggiungere un nuovo tipo supportato dall'interfaccia può richiedere aggiornamenti di presentazione. OCP non significa che ogni file sia chiuso a qualsiasi modifica futura.
 
@@ -318,7 +323,7 @@ La coesione aumenta quando i metodi lavorano sullo stesso problema; l'accoppiame
 
 ## 9. Verifica, tracciabilità e validazione
 
-La verifica automatica è descritta in [TESTING.md](TESTING.md). I 35 metodi di test del nucleo comprendono più combinazioni di input; il test grafico è separato e apre realmente JavaFX. Non viene dichiarata una percentuale di code coverage, perché non è stata misurata.
+La verifica automatica è descritta in [TESTING.md](TESTING.md). I 37 metodi di test del nucleo comprendono più combinazioni di input; il test grafico è separato e apre realmente JavaFX. Non viene dichiarata una percentuale di code coverage, perché non è stata misurata.
 
 | Requisiti | Componenti | Evidenza |
 |---|---|---|
@@ -382,4 +387,4 @@ Possibili sviluppi motivati da requisiti futuri sono salvataggio di circuiti con
 | SOLID e clean architecture | sezioni 6–8 e test del nucleo senza JavaFX |
 | Corrispondenza fra analisi e implementazione | matrice di tracciabilità e test eseguibili |
 
-L'elaborato spiega il progetto esistente. Prima della consegna occorre aggiungere i dati dello studente, verificare eventuali vincoli ulteriori del corso, scegliere il formato finale richiesto e svolgere la validazione d'uso. Non sono necessari altri pattern solo per aumentare il numero di nomi citati.
+L'elaborato spiega il progetto esistente. Prima della consegna occorre aggiungere i dati dello studente, verificare eventuali vincoli ulteriori del corso, verificare il formato finale richiesto, ricompilare il LaTeX con i dati personali e svolgere la validazione d'uso. Non sono necessari altri pattern solo per aumentare il numero di nomi citati.

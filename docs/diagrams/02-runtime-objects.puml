@@ -1,4 +1,21 @@
 @startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 14
+skinparam shadowing false
+skinparam ArrowColor #294F7A
+skinparam classBackgroundColor #F6F8FC
+skinparam classBorderColor #294F7A
+skinparam objectBackgroundColor #F6F8FC
+skinparam objectBorderColor #294F7A
+skinparam activityBackgroundColor #F6F8FC
+skinparam activityBorderColor #294F7A
+skinparam stateBackgroundColor #F6F8FC
+skinparam stateBorderColor #294F7A
+skinparam sequenceParticipantBackgroundColor #F6F8FC
+skinparam sequenceParticipantBorderColor #294F7A
+skinparam dpi 170
 object "navigator: Navigator" as nav
 object "editor: SimulatorController" as editor
 object "session: SimulatorSession" as session

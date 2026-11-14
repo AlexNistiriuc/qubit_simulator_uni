@@ -110,6 +110,8 @@ Per capire questo ciclo non dobbiamo conoscere la formula di H né la permutazio
 
 Perché non scrivere `if` nel motore? Sarebbe possibile con due casi. Ma ogni nuova trasformazione obbligherebbe a riaprire il ciclo e mescolerebbe algoritmo di percorrenza e dettagli delle operazioni. La separazione ha già due varianti reali e ci permette di testarle singolarmente.
 
+Il motore rifiuta anche un risultato assente o con un numero di qubit diverso da quello del circuito. Questo controllo non prova che ogni algoritmo futuro sia matematicamente corretto; protegge il confine strutturale del registro.
+
 Il contratto è più ricco della firma `apply`: l'operazione deve essere immutabile, rispettare i target, conservare dimensione e normalizzazione. Altrimenti sostituire un'implementazione romperebbe il significato del ciclo. Questo è il collegamento concreto con Liskov.
 
 Non tutte le future estensioni sono gratuite: un'operazione parametrizzata richiederebbe anche controlli grafici per raccogliere il parametro. OCP protegge una scelta di variazione; non promette che l'intero software non cambierà mai.
@@ -234,7 +236,7 @@ Un test deve rispondere a una possibile domanda di correttezza:
 
 Non controlliamo che un esperimento casuale produca esattamente 500/500: sarebbe un test errato. Non usiamo nemmeno una tolleranza statistica larga per nascondere una distribuzione sbagliata: verifichiamo prima le probabilità teoriche e poi il campionamento con valori noti.
 
-I 35 test del nucleo non importano JavaFX. Il test grafico carica i veri FXML e aziona i controlli. Il piccolo runner offline è dichiarato come tale, non come JUnit. La rete non rendeva disponibili nuove dipendenze; quando sarà utile si potrà migrare a JUnit senza cambiare il comportamento che i test verificano.
+I 37 test del nucleo non importano JavaFX. Il test grafico carica i veri FXML e aziona i controlli. Il piccolo runner offline è dichiarato come tale, non come JUnit. La rete non rendeva disponibili nuove dipendenze; quando sarà utile si potrà migrare a JUnit senza cambiare il comportamento che i test verificano.
 
 ## 15. Che cosa significa rispettare clean architecture qui?
 
