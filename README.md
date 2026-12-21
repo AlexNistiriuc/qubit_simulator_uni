@@ -6,7 +6,7 @@ Simulatore didattico Java 21/JavaFX per circuiti a **uno e due qubit**, con gate
 
 ```sh
 ./run.sh           # avvia l'applicazione
-./test.sh          # 37 test del nucleo, offline e senza JavaFX
+./test.sh          # 38 test del nucleo, offline e senza JavaFX
 ./ui-test.sh       # test d'integrazione, apre una finestra temporanea
 ```
 

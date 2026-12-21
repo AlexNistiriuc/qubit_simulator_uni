@@ -27,7 +27,7 @@ Le soglie 0, 0.49, 0.5 e `nextDown(1)` verificano entrambi i lati del confine di
 
 ## Risultato della verifica locale
 
-La suite del nucleo ha eseguito **37 metodi di test, tutti passati**. Alcuni metodi verificano più combinazioni (per esempio 8 ingressi/direzioni di CNOT e 12 combinazioni gate/target). Il test JavaFX e la compilazione Maven hanno esito positivo sul Mac ARM con runtime IntelliJ 21.0.8. La data di questa revisione è il 14 novembre 2026.
+La suite del nucleo ha eseguito **38 metodi di test, tutti passati**. Alcuni metodi verificano più combinazioni (per esempio 8 ingressi/direzioni di CNOT e 12 combinazioni gate/target). Il test JavaFX e la compilazione Maven hanno esito positivo sul Mac ARM con runtime IntelliJ 21.0.8. La data di questa revisione è il 14 novembre 2026.
 
 Le schermate di controllo sono in `target/ui-check/`; le figure rappresentative sono copiate in `docs/images/`. Il test usa un seed noto per essere ripetibile: nello screenshot Bell compaiono 465 risultati 00 e 535 risultati 11, con 01/10 a zero. Il seed non è fissato nell'applicazione interattiva.
 

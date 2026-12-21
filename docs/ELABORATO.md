@@ -6,7 +6,7 @@
 
 Questo elaborato descrive la progettazione e la verifica di un simulatore didattico di circuiti quantistici a uno e due qubit. Lo Studente compone operazioni locali e controllate, corregge la sequenza tramite annullamento e ripristino e confronta le probabilità teoriche con i conteggi di prove indipendenti. Il problema di design consiste nel mantenere coerenti matematica, stato dell'editor, navigazione e calcolo asincrono senza accoppiare il dominio a JavaFX.
 
-La soluzione separa valori e trasformazioni quantistiche, casi d'uso applicativi e adapter grafici. Strategy incapsula le trasformazioni dello stato, Command rende reversibili le modifiche e Facade offre ai controller un accesso coerente alla sessione. Il contributo caratterizzante è il registro congiunto a due qubit, che consente di preparare e verificare uno stato di Bell. La verifica comprende 37 metodi di test del nucleo e un percorso di integrazione JavaFX con controlli su successo, errore, isolamento dei dati e cancellazione. Il perimetro resta limitato a stati puri, misura finale e dati in memoria.
+La soluzione separa valori e trasformazioni quantistiche, casi d'uso applicativi e adapter grafici. Strategy incapsula le trasformazioni dello stato, Command rende reversibili le modifiche e Facade offre ai controller un accesso coerente alla sessione. Il contributo caratterizzante è il registro congiunto a due qubit, che consente di preparare e verificare uno stato di Bell. La verifica comprende 38 metodi di test del nucleo e un percorso di integrazione JavaFX con controlli su successo, errore, isolamento dei dati e cancellazione. Il perimetro resta limitato a stati puri, misura finale e dati in memoria.
 
 ## Percorso di lettura
 
@@ -323,7 +323,7 @@ La coesione aumenta quando i metodi lavorano sullo stesso problema; l'accoppiame
 
 ## 9. Verifica, tracciabilità e validazione
 
-La verifica automatica è descritta in [TESTING.md](TESTING.md). I 37 metodi di test del nucleo comprendono più combinazioni di input; il test grafico è separato e apre realmente JavaFX. Non viene dichiarata una percentuale di code coverage, perché non è stata misurata.
+La verifica automatica è descritta in [TESTING.md](TESTING.md). I 38 metodi di test del nucleo comprendono più combinazioni di input; il test grafico è separato e apre realmente JavaFX. Non viene dichiarata una percentuale di code coverage, perché non è stata misurata.
 
 | Requisiti | Componenti | Evidenza |
 |---|---|---|

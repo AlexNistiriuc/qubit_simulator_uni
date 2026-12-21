@@ -60,6 +60,8 @@ class SimulationTest {
         }
     }
     @Test void cnotTruthTableBothDirections() {
+        // Black box: rows are control q0 and q1, columns are 00, 01, 10, 11.
+        int[][] truthTable = {{0, 1, 3, 2}, {0, 3, 2, 1}};
         for (int control = 0; control < 2; control++) {
             int target = 1 - control;
             for (int input = 0; input < 4; input++) {
@@ -67,11 +69,19 @@ class SimulationTest {
                 if ((input & 2) != 0) operations.add(gate(Gate.X, 0));
                 if ((input & 1) != 0) operations.add(gate(Gate.X, 1));
                 operations.add(new ControlledNot(control, target));
-                int expected = (input & (1 << (1 - control))) == 0 ? input : input ^ (1 << (1 - target));
+                int expected = truthTable[control][input];
                 List<Double> result = simulator.evolve(new CircuitSnapshot(2, operations)).probabilities();
                 for (int basis = 0; basis < 4; basis++) assertEquals(basis == expected ? 1 : 0, result.get(basis), 1e-12);
             }
         }
+    }
+    @Test void cnotConstructorShortCircuitPaths() {
+        // White box: trigger each predicate first, then reach normal completion.
+        int[][] rejected = {{-1, 0}, {2, 0}, {0, -1}, {0, 2}, {0, 0}};
+        for (int[] pair : rejected) {
+            assertThrows(IllegalArgumentException.class, () -> new ControlledNot(pair[0], pair[1]));
+        }
+        assertEquals(List.of(0, 1), new ControlledNot(0, 1).targets());
     }
     @Test void bellStateHasCorrelationAndNoCrossResults() {
         var bell = circuit(2, gate(Gate.H, 0), new ControlledNot(0, 1));

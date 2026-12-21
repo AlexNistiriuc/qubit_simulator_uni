@@ -56,11 +56,11 @@
 \newcommand{\code}[1]{\texttt{\seqsplit{#1}}}
 \newcommand{\ket}[1]{\lvert #1\rangle}
 % DATI DA PERSONALIZZARE PRIMA DELLA CONSEGNA.
-\newcommand{\Ateneo}{Università (da compilare)}
+\newcommand{\Ateneo}{Università degli Studi di Modena e Reggio Emilia (UNIMORE)}
 \newcommand{\CorsoLaurea}{Corso di Laurea in Ingegneria Informatica}
-\newcommand{\Autore}{Nome e cognome (da compilare)}
-\newcommand{\Matricola}{Da compilare}
-\newcommand{\AnnoAccademico}{Da compilare}
+\newcommand{\Autore}{Alexandro Nistiriuc}
+\newcommand{\Matricola}{187187}
+\newcommand{\AnnoAccademico}{2026/2027}
 \newcommand{\Docente}{Prof. Ing. Francesco Guerra}
 
 \begin{document}
@@ -92,6 +92,13 @@ architettura, design pattern, verifica ed estensione funzionale a due qubit.
 \begin{minipage}{0.47\textwidth}
 \raggedleft\textbf{Studente}\\\Autore\\Matricola: \Matricola
 \end{minipage}
+\par\vfill
+\begin{minipage}{\textwidth}
+\raggedright
+Dichiaro che questo elaborato è frutto del mio personale lavoro, svolto sostanzialmente in maniera individuale e autonoma.
+\par\vspace{1.2cm}
+\hfill Firma\quad\rule{6cm}{0.4pt}
+\end{minipage}
 \end{titlepage}
 
 \pagenumbering{roman}
@@ -113,7 +120,7 @@ ciclo di simulazione; Command supporta le modifiche reversibili; Facade offre
 un accesso coerente alla sessione. Il dominio è indipendente da JavaFX e il
 calcolo asincrono utilizza uno snapshot immutabile del circuito.
 
-La verifica comprende 37 metodi di test del nucleo e test di integrazione con le
+La verifica comprende 38 metodi di test del nucleo e test di integrazione con le
 schermate JavaFX. Il perimetro comprende stati puri, misura finale nella base
 computazionale e dati in memoria; sono supportati esplicitamente al massimo
 due qubit. Le probabilità teoriche sono distinte dai conteggi ottenuti dalle
@@ -130,9 +137,7 @@ due qubit. Le probabilità teoriche sono distinte dai conteggi ottenuti dalle
 L'applicazione originaria, realizzata per l'esame di Programmazione a Oggetti,
 consentiva di comporre gate e simulare la misura di \textbf{un solo qubit}.
 Il presente lavoro ne sviluppa ulteriormente le possibilità e ne rivede la
-struttura alla luce dei principi di Ingegneria del Software, con riferimento
-al materiale del corso~\cite{corso,is,pattern,domande} e ai criteri
-dell'elaborato~\cite{criteri}.
+struttura alla luce dei principi di Ingegneria del Software.
 
 Il contributo è articolato su due piani complementari:
 \begin{enumerate}
@@ -641,7 +646,85 @@ La coesione aumenta quando i metodi lavorano sullo stesso problema; l'accoppiame
 
 \chapter{Verifica, tracciabilità e validazione}
 
-La verifica automatica è descritta in TESTING.md. I 37 metodi di test del nucleo comprendono più combinazioni di input; il test grafico è separato e apre realmente JavaFX. Non viene dichiarata una percentuale di code coverage, perché non è stata misurata.
+I test black box derivano dai requisiti. I test white box derivano invece dalle decisioni presenti nel codice. In entrambi i casi si confronta il risultato osservato con quello atteso. I 38 metodi di test del nucleo sono stati eseguiti con \code{./test.sh} e sono tutti superati. Il test di integrazione JavaFX si esegue separatamente.
+
+\section{Black box: classi di equivalenza e valori limite}
+
+RF01 ammette registri di uno o due qubit. Per verificare il requisito attraverso l'interfaccia pubblica del simulatore, dividiamo i valori interi di $n$ in tre classi. Scegliamo i due estremi ammessi e i due interi immediatamente esterni. Lasciamo vuoto il circuito per isolare l'effetto della dimensione del registro.
+
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Classe & Input & Risultato atteso \\
+\midrule
+$n<1$ & $0$ & \texttt{IllegalArgumentException} \\
+$1\leq n\leq 2$ & $1$ & Probabilità $(1,0)$ per $0,1$ \\
+ & $2$ & Probabilità $(1,0,0,0)$ per $00,01,10,11$ \\
+$n>2$ & $3$ & \texttt{IllegalArgumentException} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In \code{SimulationTest}, \code{emptyRegistersHaveAllZeroState} verifica i due casi validi e \code{invalidRegistersTargetsAndStatesAreRejected} controlla il rifiuto dei valori esterni. Un errore sul limite superiore, per esempio, farebbe rifiutare anche il registro da due qubit.
+
+Per CNOT il requisito è invertire il bersaglio solo se il controllo vale 1. Il test \code{cnotTruthTableBothDirections} usa come oracolo la tabella di verità. Per ciascuna delle otto combinazioni verifica che lo stato atteso abbia probabilità 1 e gli altri probabilità 0, con tolleranza $10^{-12}$.
+
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Ingresso $q_0q_1$ & 00 & 01 & 10 & 11 \\
+\midrule
+Uscita con controllo $q_0$ & 00 & 01 & 11 & 10 \\
+Uscita con controllo $q_1$ & 00 & 11 & 10 & 01 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{White box: decisioni e condizioni del costruttore CNOT}
+
+Il costruttore di \code{ControlledNot} rifiuta indici fuori intervallo o coincidenti. Per decidere quali dati provare, esaminiamo la guardia nel sorgente.
+
+\begin{lstlisting}[language=Java]
+if (control < 0 || control > 1 || target < 0 || target > 1 || control == target) {
+    throw new IllegalArgumentException("CNOT richiede due qubit distinti: q0 e q1");
+}
+\end{lstlisting}
+
+Java valuta l'operatore \texttt{||} da sinistra a destra e si ferma alla prima condizione vera. Per raggiungere la quinta condizione, per esempio, entrambi gli indici devono essere validi. Nella tabella $c$ indica il controllo, $t$ il bersaglio e il trattino una condizione non valutata.
+
+\begin{center}
+\small
+\begin{tabular}{cccccc l}
+\toprule
+$(c,t)$ & $c<0$ & $c>1$ & $t<0$ & $t>1$ & $c=t$ & Esito atteso \\
+\midrule
+$(-1,0)$ & V & -- & -- & -- & -- & Eccezione \\
+$(2,0)$ & F & V & -- & -- & -- & Eccezione \\
+$(0,-1)$ & F & F & V & -- & -- & Eccezione \\
+$(0,2)$ & F & F & F & V & -- & Eccezione \\
+$(0,0)$ & F & F & F & F & V & Eccezione \\
+$(0,1)$ & F & F & F & F & F & Gate valido \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Il metodo seguente verifica i sei casi in \code{SimulationTest.java}.
+
+\begin{lstlisting}[language=Java]
+    @Test void cnotConstructorShortCircuitPaths() {
+        // White box: trigger each predicate first, then reach normal completion.
+        int[][] rejected = {{-1, 0}, {2, 0}, {0, -1}, {0, 2}, {0, 0}};
+        for (int[] pair : rejected) {
+            assertThrows(IllegalArgumentException.class, () -> new ControlledNot(pair[0], pair[1]));
+        }
+        assertEquals(List.of(0, 1), new ControlledNot(0, 1).targets());
+    }
+\end{lstlisting}
+
+I casi esercitano entrambi gli esiti della decisione e ciascuna condizione assume sia il valore vero sia il valore falso. Questa analisi riguarda la singola guardia. La copertura complessiva del programma non è stata misurata.
+
+\clearpage
+\section{Tracciabilità dei requisiti}
 
 \begingroup
 \small
@@ -720,30 +803,6 @@ Gli helper \code{circuit} e \code{gate}, definiti nello stesso file, costruiscon
 \endgroup
 
 
-\chapter{Conclusioni e sviluppi futuri}
-
-Con n qubit uno stato puro richiede 2\textasciicircum{}n ampiezze; g operazioni locali richiedono circa O(g\ensuremath{\cdot}2\textasciicircum{}n) lavoro. Il campionamento attuale scorre fino a 2\textasciicircum{}n probabilità per ciascuna prova, quindi O(shots\ensuremath{\cdot}2\textasciicircum{}n). Con n\ensuremath{\leq}2 entrambe le dimensioni sono piccole. La cronologia conserva i comandi; un comando di svuotamento conserva anche la sequenza precedente.
-
-L'algoritmo usa double e tolleranze: non è aritmetica simbolica. Non viene costruita o verificata una matrice unitaria arbitraria fornita dall'utente; i gate sono quelli incorporati. Operazioni future devono rispettare il contratto di immutabilità e conservazione della norma. Non si promettono validità numerica illimitata o prestazioni per sequenze arbitrariamente lunghe.
-
-L'estensione a tre o più qubit non è semplicemente ``togliere un if'': richiede rivalutare limiti di memoria, target, UI, test, etichette e valore didattico. Gli algoritmi di indicizzazione sono già formulati per un registro, ma la versione consegnata \textbf{valida esplicitamente soltanto 1 e 2 qubit}.
-
-Possibili sviluppi motivati da requisiti futuri sono salvataggio di circuiti con un adapter di persistenza, visualizzazione circuitale a fili, numero di prove selezionabile, gate parametrizzati e un registro più grande. Non vengono presentati come funzionalità già implementate.
-
-
-\section{Sintesi del contributo rispetto alla versione iniziale}
-L'evoluzione del progetto ha introdotto sia un'organizzazione più verificabile
-sia nuove possibilità d'uso. La separazione delle responsabilità permette di
-eseguire il nucleo senza JavaFX; i pattern risolvono problemi riconoscibili di
-trasformazione, editing e coordinamento della sessione. Parallelamente, il
-registro congiunto e CNOT rendono possibile un esperimento che la versione a
-singolo qubit non poteva rappresentare.
-
-Il risultato è un simulatore a uno e due qubit con requisiti tracciabili,
-operazioni reversibili e verifiche ripetibili. Gli sviluppi successivi devono
-partire da nuove esigenze didattiche e da una rivalutazione dei costi, mantenendo
-coerenti requisiti, codice, diagrammi e test.
-
 \appendix
 \chapter{Riproducibilità e materiali del progetto}
 \section{Esecuzione e verifica}
@@ -768,25 +827,4 @@ I sorgenti UML modificabili sono disponibili in \code{docs/diagrams/} insieme
 alle figure. Le immagini sono generate dai sorgenti PlantUML e ne mantengono gli stessi
 contenuti, inclusi i percorsi alternativi descritti nel testo.
 
-\begin{thebibliography}{9}
-\addcontentsline{toc}{chapter}{Riferimenti e materiali consultati}
-\bibitem{corso} Materiale del corso fornito con il progetto,
-\emph{Ingegneria del software.pdf}, sezioni su requisiti, pattern, SOLID,
-architettura e testing, pp. 11--15, 22--26, 41--42.
-\bibitem{is} Appunti \emph{IS.pdf}, pp. 1--2, 4--10, 14--15, 22--23.
-\bibitem{pattern} Appunti \emph{Design pattern}, documento di riepilogo di
-23 pagine, pp. 2--4, 6--10, 12--13; scheda sintetica
-\emph{design pattern.pdf}, pp. 1--4.
-\bibitem{domande} Raccolta \emph{Domande di Ingegneria del Software e prove
-d'esame}, pp. 4--5, 19--20, 33--36.
-\bibitem{criteri} F. Guerra, \emph{Elaborato di Ingegneria del Software:
-criteri di valutazione}, aggiornamento 27 settembre 2021,
-materiale fornito per il presente lavoro.
-\bibitem{benchmark} R. Bartoli, \emph{Simulatore probabilistico di un qubit},
-tesina di Ingegneria del Software, A.A. 2025/2026, 24 pagine.
-Consultata esclusivamente come benchmark di presentazione e profondità
-espositiva; non come specifica né come sorgente dell'implementazione.
-\bibitem{repository} Repository del progetto:
-\url{https://github.com/AlexNistiriuc/qubit_simulator_uni}.
-\end{thebibliography}
 \end{document}

@@ -236,7 +236,7 @@ Un test deve rispondere a una possibile domanda di correttezza:
 
 Non controlliamo che un esperimento casuale produca esattamente 500/500: sarebbe un test errato. Non usiamo nemmeno una tolleranza statistica larga per nascondere una distribuzione sbagliata: verifichiamo prima le probabilità teoriche e poi il campionamento con valori noti.
 
-I 37 test del nucleo non importano JavaFX. Il test grafico carica i veri FXML e aziona i controlli. Il piccolo runner offline è dichiarato come tale, non come JUnit. La rete non rendeva disponibili nuove dipendenze; quando sarà utile si potrà migrare a JUnit senza cambiare il comportamento che i test verificano.
+I 38 test del nucleo non importano JavaFX. Il test grafico carica i veri FXML e aziona i controlli. Il piccolo runner offline è dichiarato come tale, non come JUnit. La rete non rendeva disponibili nuove dipendenze; quando sarà utile si potrà migrare a JUnit senza cambiare il comportamento che i test verificano.
 
 ## 15. Che cosa significa rispettare clean architecture qui?
 
