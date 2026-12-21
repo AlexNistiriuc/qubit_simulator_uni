@@ -44,7 +44,7 @@ public final class Navigator {
     }
     private FXMLLoader loader(String resource) {
         FXMLLoader loader = new FXMLLoader(Objects.requireNonNull(getClass().getResource(RESOURCES + resource)));
-        // A controller factory callback is not the GoF Factory Method inheritance pattern.
+        // Constructor injection: each controller receives the shared session and the navigator.
         loader.setControllerFactory(type -> {
             if (type == HomeController.class) return new HomeController(this);
             if (type == SimulatorController.class) return new SimulatorController(session, this);

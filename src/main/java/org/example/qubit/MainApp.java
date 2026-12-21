@@ -12,7 +12,6 @@ import java.util.Random;
 public final class MainApp extends Application {
     private Navigator navigator;
     @Override public void start(Stage stage) {
-        // java.util.Random works even in runtimes without jdk.random (e.g. IntelliJ JBR).
         var simulator = new StateVectorSimulator(new Random()::nextDouble);
         var session = new SimulatorSession(simulator);
         navigator = new Navigator(stage, session);
