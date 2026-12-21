@@ -1,6 +1,5 @@
-% Compilare dalla radice del repository con pdfLaTeX (due passaggi).
-% Tutte le figure sono incluse nel repository, sotto docs/.
-% Compilazione: pdflatex -interaction=nonstopmode -halt-on-error tesina.tex
+% Compilare dalla radice del repository con pdfLaTeX (due passaggi): ./build-thesis.sh
+% Le figure sono sotto docs/. Il diagramma D2 e il grafo di flusso sono disegnati in TikZ.
 \documentclass[12pt,a4paper,oneside]{report}
 \usepackage[T1]{fontenc}
 \usepackage{iftex}
@@ -18,6 +17,8 @@
 \usepackage{enumitem}
 \usepackage{xcolor}
 \usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.multipart,shapes.geometric,calc}
 \usepackage{hyperref}
 \usepackage{bookmark}
 \usepackage{caption}
@@ -28,6 +29,8 @@
 \usepackage{seqsplit}
 \definecolor{accent}{HTML}{235FCE}
 \definecolor{codebg}{HTML}{F5F7FA}
+\definecolor{umlfill}{HTML}{F6F8FC}
+\definecolor{umlline}{HTML}{294F7A}
 \hypersetup{colorlinks=true,linkcolor=black,urlcolor=accent,citecolor=accent,
  pdftitle={Qubit Simulator: progettazione di un simulatore a uno e due qubit},
  pdfsubject={Tesina di Ingegneria del Software}}
@@ -55,13 +58,15 @@
  literate={→}{{$\rightarrow$}}1 {⟩}{{$\rangle$}}1 {²}{{$^2$}}1}
 \newcommand{\code}[1]{\texttt{\seqsplit{#1}}}
 \newcommand{\ket}[1]{\lvert #1\rangle}
-% DATI DA PERSONALIZZARE PRIMA DELLA CONSEGNA.
 \newcommand{\Ateneo}{Università degli Studi di Modena e Reggio Emilia (UNIMORE)}
 \newcommand{\CorsoLaurea}{Corso di Laurea in Ingegneria Informatica}
 \newcommand{\Autore}{Alexandro Nistiriuc}
 \newcommand{\Matricola}{187187}
 \newcommand{\AnnoAccademico}{2026/2027}
 \newcommand{\Docente}{Prof. Ing. Francesco Guerra}
+
+% Colonna di larghezza proporzionale, allineata a sinistra
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{\dimexpr#1\linewidth-2\tabcolsep\relax}}
 
 \begin{document}
 \hypersetup{pageanchor=false}
@@ -82,15 +87,15 @@
 \vspace{1.2cm}
 \begin{minipage}{0.84\textwidth}
 \centering
-Revisione del progetto di Programmazione a Oggetti:\\
-architettura, design pattern, verifica ed estensione funzionale a due qubit.
+Revisione del progetto di Programmazione a Oggetti\\
+architettura, design pattern, verifica ed estensione funzionale a due qubit
 \end{minipage}
 \vfill
 \begin{minipage}{0.47\textwidth}
 \raggedright\textbf{Docente}\\\Docente
 \end{minipage}\hfill
 \begin{minipage}{0.47\textwidth}
-\raggedleft\textbf{Studente}\\\Autore\\Matricola: \Matricola
+\raggedleft\textbf{Studente}\\\Autore\\Matricola \Matricola
 \end{minipage}
 \par\vfill
 \begin{minipage}{\textwidth}
@@ -105,26 +110,28 @@ Dichiaro che questo elaborato è frutto del mio personale lavoro, svolto sostanz
 \hypersetup{pageanchor=true}
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
-La presente tesina prende avvio dall'applicazione sviluppata per l'esame di
-\textbf{Programmazione a Oggetti}, inizialmente dedicata alla simulazione di un
-singolo qubit. Il lavoro svolto per Ingegneria del Software comprende sia la
-revisione dell'architettura e del design, sia \textbf{aggiornamenti funzionali
-all'applicazione stessa}: il simulatore permette ora di costruire circuiti con
-\textbf{uno oppure due qubit}, scegliere i target dei gate e applicare CNOT.
-L'estensione consente di preparare stati di Bell e di studiare distribuzioni
-congiunte che non sono rappresentabili mediante due simulazioni indipendenti.
+La tesina parte dall'applicazione sviluppata per l'esame di
+\textbf{Programmazione a Oggetti}, che simulava un singolo qubit. Per
+Ingegneria del Software il progetto è stato rivisto nell'architettura e nel
+design ed è stato esteso nelle funzionalità. Il simulatore ora costruisce
+circuiti con \textbf{uno oppure due qubit}, permette di scegliere il qubit su
+cui agisce ogni gate e di applicare CNOT. Con due qubit si possono preparare
+stati di Bell e osservare correlazioni che due simulazioni indipendenti di un
+singolo qubit non potrebbero riprodurre.
 
-L'elaborato presenta requisiti e casi d'uso, modello matematico, diagrammi UML,
-scelte architetturali e test. Strategy separa le trasformazioni dello stato dal
-ciclo di simulazione; Command supporta le modifiche reversibili; Facade offre
-un accesso coerente alla sessione. Il dominio è indipendente da JavaFX e il
-calcolo asincrono utilizza uno snapshot immutabile del circuito.
+L'elaborato presenta requisiti e casi d'uso, il modello matematico, i
+diagrammi UML, le scelte architetturali e la verifica. Tre design pattern
+organizzano il codice. Strategy separa le trasformazioni dello stato dal ciclo
+di simulazione, Command rende reversibili le modifiche al circuito e Facade
+offre ai controller un unico punto di accesso alla sessione. Il dominio è
+indipendente da JavaFX e il calcolo asincrono lavora su uno snapshot immutabile
+del circuito.
 
-La verifica comprende 38 metodi di test del nucleo e test di integrazione con le
-schermate JavaFX. Il perimetro comprende stati puri, misura finale nella base
-computazionale e dati in memoria; sono supportati esplicitamente al massimo
-due qubit. Le probabilità teoriche sono distinte dai conteggi ottenuti dalle
-1000 preparazioni e misure indipendenti di ciascun esperimento simulato.
+La verifica comprende 38 test di unità JUnit 5 sul dominio e sulla sessione,
+progettati con tecniche black box e white box, e un test di integrazione con
+le schermate JavaFX. Il simulatore gestisce stati puri, misura finale nella
+base computazionale e al massimo due qubit. Le probabilità teoriche sono
+sempre distinte dai conteggi delle 1000 preparazioni e misure simulate.
 
 \tableofcontents
 \listoffigures
@@ -135,46 +142,39 @@ due qubit. Le probabilità teoriche sono distinte dai conteggi ottenuti dalle
 \label{chap:introduzione}
 \section{Dal progetto di Programmazione a Oggetti alla nuova versione}
 L'applicazione originaria, realizzata per l'esame di Programmazione a Oggetti,
-consentiva di comporre gate e simulare la misura di \textbf{un solo qubit}.
-Il presente lavoro ne sviluppa ulteriormente le possibilità e ne rivede la
-struttura alla luce dei principi di Ingegneria del Software.
-
-Il contributo è articolato su due piani complementari:
+permetteva di comporre gate e simulare la misura di \textbf{un solo qubit}.
+Questo lavoro ne estende le possibilità e ne rivede la struttura secondo i
+principi di Ingegneria del Software, su due piani.
 \begin{enumerate}
-\item \textbf{Revisione ingegneristica}: separazione fra dominio, casi d'uso e
+\item \textbf{Revisione ingegneristica.} Separazione fra dominio, casi d'uso e
 interfaccia, valori matematici immutabili, gestione coerente della sessione,
-introduzione motivata dei pattern e verifica automatica.
-\item \textbf{Estensione delle funzionalità}: supporto a un registro di due
-qubit oltre al registro singolo, scelta del target, CNOT in entrambe le direzioni
-e visualizzazione dei quattro possibili risultati della misura congiunta.
+introduzione motivata dei pattern e test automatici.
+\item \textbf{Estensione delle funzionalità.} Registro di due qubit oltre a
+quello singolo, scelta del qubit target, CNOT in entrambe le direzioni,
+visualizzazione dei quattro risultati possibili della misura congiunta,
+annullamento e ripristino delle modifiche e conservazione del circuito durante
+la navigazione fra le schermate.
 \end{enumerate}
-
-La versione iniziale costituisce quindi il punto di partenza, mentre la versione
-analizzata in questa relazione include entrambi i contributi. La gestione di due
-qubit è una funzionalità implementata e verificata, non soltanto uno sviluppo
-futuro. Sono stati inoltre introdotti annullamento e ripristino delle modifiche,
-svuotamento reversibile e mantenimento del circuito durante la navigazione.
 
 \section{Motivazione e perimetro}
 
-Uno studente che impara i circuiti quantistici deve collegare tre rappresentazioni: la sequenza dei gate, lo stato matematico del registro e la distribuzione dei risultati di misura. Un calcolo manuale permette di ricavare probabilità, ma rende meno immediato sperimentare con l'ordine delle operazioni e confrontare probabilità teoriche e frequenze osservate.
+Chi studia i circuiti quantistici deve collegare tre rappresentazioni, cioè la sequenza dei gate, lo stato matematico del registro e la distribuzione dei risultati di misura. Il calcolo a mano permette di ricavare le probabilità, ma rende lento sperimentare con l'ordine delle operazioni e confrontare probabilità teoriche e frequenze osservate.
 
-Qubit Simulator consente di costruire una sequenza di operazioni su uno o due qubit, correggerla con annullamento e ripristino, eseguire 1000 preparazioni e misure indipendenti e confrontarne i conteggi con le probabilità teoriche. A due qubit il gate CNOT permette di osservare le correlazioni di uno stato di Bell.
+Qubit Simulator permette di costruire una sequenza di operazioni su uno o due qubit, correggerla con annullamento e ripristino, eseguire 1000 preparazioni e misure indipendenti e confrontarne i conteggi con le probabilità teoriche. Con due qubit il gate CNOT mostra le correlazioni di uno stato di Bell.
 
-Il progetto è un'applicazione desktop Java 21/JavaFX. Conserva i dati in memoria per la durata della finestra. Non include account, database, esportazione dei circuiti, rumore quantistico, misura intermedia, hardware quantistico o registri con più di due qubit. L'editor rappresenta una \textbf{sequenza di operazioni etichettate con i target}, non un diagramma circuitale completo con fili e simboli di controllo collegati.
+Il progetto è un'applicazione desktop Java 21 con interfaccia JavaFX e dati in memoria. Restano fuori account, database, salvataggio dei circuiti, rumore, misure intermedie, hardware quantistico e registri con più di due qubit. L'editor mostra una \textbf{sequenza di operazioni etichettate con il qubit target} e non un diagramma circuitale a fili.
 
-Le 1000 misure non sono 1000 misure consecutive dello stesso registro già collassato: ciascuna prova rappresenta una nuova preparazione dello stesso circuito, seguita dalla misura finale nella base computazionale. Non modelliamo la dinamica del collasso fra operazioni.
-
+Le 1000 misure non sono 1000 letture dello stesso registro già collassato. Ogni prova è una nuova preparazione dello stesso circuito seguita dalla misura finale nella base computazionale.
 
 \section{Modello matematico e convenzione dei qubit}
-Per un qubit puro il vettore di stato ha due ampiezze complesse:
+Per un qubit puro il vettore di stato ha due ampiezze complesse
 \begin{equation}
  \ket{\psi}=\alpha\ket{0}+\beta\ket{1},\qquad
  \alpha,\beta\in\mathbb{C},\qquad |\alpha|^2+|\beta|^2=1.
 \end{equation}
-La probabilità del risultato 0 è $|\alpha|^2$, quella del risultato 1 è
-$|\beta|^2$. Le ampiezze contengono anche la fase: conservare soltanto le
-probabilità non permette di simulare correttamente l'interferenza.
+La probabilità del risultato 0 è $|\alpha|^2$ e quella del risultato 1 è
+$|\beta|^2$. Le ampiezze contengono anche la fase, per questo conservare solo
+le probabilità non basterebbe a simulare l'interferenza.
 
 Per due qubit la base computazionale è ordinata come
 $\ket{00},\ket{01},\ket{10},\ket{11}$ e lo stato è
@@ -183,65 +183,62 @@ $\ket{00},\ket{01},\ket{10},\ket{11}$ e lo stato è
  \qquad \sum_{b\in\{00,01,10,11\}} |a_b|^2=1.
 \end{equation}
 Si adotta la convenzione $\ket{q_0q_1}$, con $q_0$ bit più significativo.
-Pertanto $X$ su $q_0$ trasforma $\ket{00}$ in $\ket{10}$, mentre $X$ su
+Quindi $X$ su $q_0$ trasforma $\ket{00}$ in $\ket{10}$, mentre $X$ su
 $q_1$ produce $\ket{01}$.
 
 \subsection{Gate locali e operazione controllata}
-Il catalogo comprende $I,X,Y,Z,H,S$. Alcune matrici rappresentative sono:
+Il catalogo comprende $I,X,Y,Z,H,S$. Alcune matrici rappresentative sono
 \begin{equation}
  X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad
  H=\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\1&-1\end{pmatrix},\quad
  S=\begin{pmatrix}1&0\\0&i\end{pmatrix}.
 \end{equation}
 Nel registro a due qubit un gate locale agisce come $U\otimes I$ sul target
-$q_0$, oppure come $I\otimes U$ sul target $q_1$. L'implementazione applica la
-matrice locale alle coppie di ampiezze che differiscono nel solo bit target,
-senza costruire ogni volta una matrice globale $4\times4$.
+$q_0$ e come $I\otimes U$ sul target $q_1$. L'implementazione applica la
+matrice $2\times2$ alle coppie di ampiezze che differiscono solo nel bit
+target, senza costruire ogni volta la matrice $4\times4$.
 
-CNOT inverte il target se e solo se il controllo vale 1. Per controllo $q_0$
-e target $q_1$ la matrice, nella base adottata, è
+CNOT inverte il target se e solo se il controllo vale 1. Con controllo $q_0$
+e target $q_1$, nella base adottata, la matrice è
 \begin{equation}
  \mathrm{CNOT}_{0\to1}=\begin{pmatrix}
  1&0&0&0\\0&1&0&0\\0&0&0&1\\0&0&1&0
  \end{pmatrix}.
 \end{equation}
-Scambiare controllo e target modifica l'operazione: entrambe le direzioni sono
-disponibili e testate. Se si applica prima $A$ e poi $B$, lo stato diventa
-$BA\ket{\psi}$; il codice segue l'ordine temporale delle operazioni con
-\code{state = operation.apply(state)}.
+Scambiando controllo e target si ottiene un'operazione diversa e il simulatore
+le offre entrambe. Se si applica prima $A$ e poi $B$ lo stato diventa
+$BA\ket{\psi}$, e il codice segue l'ordine temporale con
+\texttt{state = operation.apply(state)}.
 
-\subsection{Esempio caratterizzante: lo stato di Bell}
-L'estensione a due qubit permette il seguente esperimento:
+\subsection{Esempio caratterizzante, lo stato di Bell}
+L'estensione a due qubit permette questo esperimento
 \begin{align}
  \ket{00}&\xrightarrow{H\otimes I}
  \frac{\ket{00}+\ket{10}}{\sqrt{2}}
  \xrightarrow{\mathrm{CNOT}_{0\to1}}
  \frac{\ket{00}+\ket{11}}{\sqrt{2}}.
 \end{align}
-Lo stato finale non si fattorizza nel prodotto di due stati a un qubit.
-Il simulatore deve quindi conservare il vettore congiunto, non due registri
-indipendenti. Le probabilità attese sono
+Lo stato finale non si scompone nel prodotto di due stati a un qubit, quindi il
+simulatore deve conservare il vettore congiunto e non due registri separati.
+Le probabilità attese sono
 \begin{equation}
  P(00)=P(11)=\frac12,\qquad P(01)=P(10)=0.
 \end{equation}
-I conteggi di 00 e 11 fluttuano fra esperimenti, mentre 01 e 10 sono impossibili
-nel modello ideale. Le sole correlazioni in questa base non sono una prova
-sperimentale sufficiente di entanglement: anche una miscela classica può
-riprodurle. Qui la preparazione è nota e viene calcolato lo stato puro completo.
+I conteggi di 00 e 11 variano da un esperimento all'altro, mentre 01 e 10 non
+compaiono mai.
 
 \subsection{Preparazione e campionamento}
-Una richiesta produce 1000 prove indipendenti. Ogni prova rappresenta una nuova
-preparazione dello stesso circuito seguita dalla misura finale; non si effettuano
-1000 misure consecutive di uno stato già collassato. La distribuzione teorica si
-calcola dalle ampiezze finali, mentre il campionamento usa intervalli cumulativi
-di probabilità e un valore casuale in $[0,1)$.
+Una richiesta di misura produce 1000 prove indipendenti. La distribuzione
+teorica si calcola dalle ampiezze finali, mentre ogni prova estrae un valore
+casuale in $[0,1)$ e sceglie lo stato di base il cui intervallo cumulativo di
+probabilità lo contiene.
 
 \chapter{Analisi dei requisiti}
 \label{chap:requisiti}
 
 \section{Attore e obiettivi}
 
-L'attore primario è lo \textbf{Studente}. L'obiettivo non è semplicemente premere pulsanti: è formulare un circuito, osservare una previsione e verificarne le conseguenze sperimentali simulate. L'applicazione supporta un solo utente locale e una sessione per finestra.
+L'attore primario è lo \textbf{Studente}. Il suo obiettivo è formulare un circuito, prevederne il risultato e confrontare la previsione con le misure simulate. L'applicazione ha un solo utente locale e una sessione per finestra.
 
 \section{Requisiti funzionali}
 
@@ -250,7 +247,7 @@ L'attore primario è lo \textbf{Studente}. L'obiettivo non è semplicemente prem
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.2}
 \begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.16\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.84\linewidth-2\tabcolsep\relax}}
-\caption{Requisiti funzionali}\\
+\caption{Requisiti funzionali}\label{tab:rf}\\
 \toprule
 \textbf{ID} & \textbf{Requisito e condizione di accettazione} \\
 \midrule
@@ -264,15 +261,15 @@ L'attore primario è lo \textbf{Studente}. L'obiettivo non è semplicemente prem
 \endfoot
 \bottomrule
 \endlastfoot
-RF01 & Configurare un registro da 1 o 2 qubit inizializzati a zero. Sono rifiutati altri valori. Il numero di qubit si modifica solo a circuito vuoto; un cambio effettivo apre una nuova cronologia. \\
-RF02 & Comporre una sequenza ordinata di gate I, X, Y, Z, H, S, indicando il target. Ogni target deve esistere nel registro. q0 è il bit più significativo. \\
-RF03 & Inserire CNOT su due qubit distinti, scegliendo q0\ensuremath{\rightarrow}q1 oppure q1\ensuremath{\rightarrow}q0. CNOT non è disponibile per un registro a un qubit. \\
-RF04 & Rimuovere una specifica occorrenza e svuotare il circuito. Annulla/Ripristina ricostruiscono ordine, target e duplicati; una modifica dopo un annullamento elimina il ramo di ripristino precedente. \\
-RF05 & Calcolare lo stato finale applicando le operazioni da sinistra a destra allo stato iniziale. La norma deve restare unitaria entro la tolleranza numerica definita. \\
-RF06 & Eseguire 1000 prove per richiesta usando la distribuzione teorica finale. Il servizio accetta anche altri numeri positivi di prove, ma la UI espone 1000. I conteggi devono essere non negativi e sommare al numero di prove. \\
-RF07 & Mostrare tutti i 2\textasciicircum{}n stati di base, anche quelli con conteggio zero, distinguendo probabilità teoriche e conteggi campionati. \\
-RF08 & Ripetere la misura dello stesso circuito e tornare all'editor conservando registro, operazioni e cronologia. Ogni ricalcolo costituisce un nuovo campionamento. \\
-RF09 & Impedire richieste di misura concorrenti dalla stessa finestra; al successo o fallimento ripristinare la disponibilità dell'interfaccia. In caso di fallimento mostrare un messaggio, senza sostituirlo con risultati apparentemente validi. \\
+RF01 & Configurare un registro da 1 o 2 qubit inizializzati a zero. Altri valori sono rifiutati. Il numero di qubit si cambia solo a circuito vuoto e il cambio apre una nuova cronologia. \\
+RF02 & Comporre una sequenza ordinata di gate I, X, Y, Z, H, S indicando il qubit target, che deve esistere nel registro. q0 è il bit più significativo. \\
+RF03 & Con due qubit, inserire CNOT scegliendo q0\ensuremath{\rightarrow}q1 oppure q1\ensuremath{\rightarrow}q0. Con un qubit CNOT non è disponibile (dipende da RF01). \\
+RF04 & Rimuovere una specifica occorrenza e svuotare il circuito. Annulla e Ripristina ricostruiscono ordine, target e duplicati. Una nuova modifica dopo un annullamento elimina il ramo di ripristino. \\
+RF05 & Calcolare lo stato finale applicando le operazioni da sinistra a destra allo stato iniziale. La norma resta unitaria entro la tolleranza numerica. \\
+RF06 & Eseguire 1000 prove per richiesta campionando la distribuzione teorica di RF05. Il servizio accetta qualunque numero positivo di prove, l'interfaccia usa 1000. I conteggi sono non negativi e sommano al numero di prove. \\
+RF07 & Mostrare tutti i $2^n$ stati di base, anche quelli con conteggio zero, distinguendo le probabilità teoriche (RF05) dai conteggi campionati (RF06). \\
+RF08 & Ripetere la misura dello stesso circuito e tornare all'editor conservando registro, operazioni e cronologia di RF04. Ogni ripetizione è un nuovo campionamento. \\
+RF09 & Impedire misure concorrenti dalla stessa finestra e rendere di nuovo disponibile l'interfaccia al termine, con successo o con errore. In caso di errore mostrare un messaggio e nessun risultato. \\
 \end{longtable}
 \endgroup
 
@@ -282,14 +279,14 @@ RF09 & Impedire richieste di misura concorrenti dalla stessa finestra; al succes
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.2}
-\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.4\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.42\linewidth-2\tabcolsep\relax}}
-\caption{Requisiti non funzionali}\\
+\begin{longtable}{P{0.18}P{0.4}P{0.42}}
+\caption{Requisiti non funzionali}\label{tab:rnf}\\
 \toprule
-\textbf{ID} & \textbf{Requisito verificabile} & \textbf{Evidenza e limite} \\
+\textbf{ID} & \textbf{Requisito verificabile} & \textbf{Come si verifica} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{ID} & \textbf{Requisito verificabile} & \textbf{Evidenza e limite} \\
+\textbf{ID} & \textbf{Requisito verificabile} & \textbf{Come si verifica} \\
 \midrule
 \endhead
 \midrule
@@ -297,45 +294,45 @@ RF09 & Impedire richieste di misura concorrenti dalla stessa finestra; al succes
 \endfoot
 \bottomrule
 \endlastfoot
-RNF01 & Il dominio e i casi d'uso devono essere compilabili ed eseguibili senza JavaFX. & \code{test.sh} compila esclusivamente questi package e i test. \\
-RNF02 & I test della simulazione devono essere ripetibili, senza dipendere da 500/500 casuali. & Generatori a sequenza controllata o seed fisso; confronti numerici con tolleranza. \\
-RNF03 & I dati consegnati al worker non devono cambiare a causa delle successive modifiche dell'editor. & Snapshot con liste copiate e operazioni incorporate immutabili; test di isolamento. \\
-RNF04 & Il calcolo deve avvenire fuori dal thread JavaFX; gli aggiornamenti grafici devono avvenire sul thread JavaFX. & \code{Task} su thread dedicato e callback JavaFX; test di integrazione. Non è fissato un limite in millisecondi non misurato. \\
-RNF05 & Il progetto deve selezionare le librerie JavaFX per la piattaforma e usare Java 21. & Profili Maven per Windows, macOS Intel/ARM e Linux; verifica eseguita su macOS ARM. Le altre piattaforme restano da validare. \\
-RNF06 & I contratti matematici devono rifiutare input strutturalmente invalidi. & Controlli su matrici, stati, target, probabilità e conteggi; test dei casi limite. \\
-RNF07 & L'utente deve poter identificare ordine, target e significato dei risultati. & Etichette esplicite, convenzione dei bit visibile, tooltip e controlli disabilitati quando inapplicabili. Usabilità da confermare con lo studente. \\
+RNF01 & Dominio, simulazione e sessione devono compilare ed essere testabili senza JavaFX. & I package \code{model}, \code{simulation} e \code{application} non importano JavaFX e i loro test JUnit non avviano l'interfaccia. \\
+RNF02 & I test automatici devono dare lo stesso esito a ogni esecuzione, anche se la misura è casuale. & La sorgente casuale è iniettata nel simulatore e nei test è sostituita da una sequenza nota o da un seed fisso. I confronti fra numeri reali usano una tolleranza. \\
+RNF03 & Il calcolo in background non deve risentire delle modifiche fatte nell'editor nel frattempo (supporta RF09). & Il worker riceve uno snapshot immutabile del circuito, verificato da un test di isolamento. \\
+RNF04 & L'interfaccia deve restare reattiva durante la misura. Il calcolo avviene fuori dal thread JavaFX e gli aggiornamenti grafici sul thread JavaFX. & \code{Task} su un thread dedicato e callback sul thread JavaFX, verificati dal test di integrazione. \\
+RNF05 & Il progetto deve compilare ed eseguire con Java 21 su macOS, Windows e Linux. & Profili Maven che scelgono le librerie JavaFX della piattaforma. Sviluppo e prove su macOS Apple Silicon. \\
+RNF06 & Le classi del dominio devono rifiutare input non validi invece di produrre stati incoerenti. & Controlli su matrici, stati, target, probabilità e conteggi, con test dei casi limite. \\
+RNF07 & L'utente deve capire in ogni momento quale qubit modifica, in che ordine sono applicate le operazioni e quali dati sono teorici e quali misurati. & Etichette con il target, convenzione dei bit visibile, tooltip e controlli disabilitati quando non applicabili. \\
 \end{longtable}
 \endgroup
 
-Questi requisiti descrivono comportamento e qualità osservabili. Colore dei pulsanti, nomi delle variabili e scelta di una collezione non sono requisiti funzionali: sono decisioni di implementazione.
+I requisiti descrivono comportamenti e qualità osservabili e non scelte di implementazione come colori, nomi delle classi o strutture dati. Sono collegati fra loro, per esempio RF03 esiste solo con il registro a due qubit di RF01, RF07 confronta i risultati di RF05 e RF06, RNF03 e RNF04 sono le qualità che rendono realizzabile RF09.
 
 \section{Interfaccia realizzata e collegamento ai requisiti}
 
-Le immagini seguenti documentano la versione eseguibile, non prototipi di funzionalità future. Home introduce l'applicazione e porta all'editor; il lavoro didattico si concentra sulle due schermate illustrate.
+Le immagini seguenti sono prese dall'applicazione funzionante. La schermata Home introduce il simulatore e porta all'editor, le due schermate principali sono mostrate qui.
 
 \begin{figure}[H]
 \centering
 \begin{adjustbox}{max width=\textwidth,max totalheight=0.68\textheight,keepaspectratio}
 \includegraphics{docs/images/editor-bell.png}
 \end{adjustbox}
-\caption{Editor: preparazione di Bell mediante H su q0 e CNOT da q0 a q1.}
+\caption{Editor con la preparazione di Bell, H su q0 e CNOT da q0 a q1.}
 \label{fig:editor-bell}
 \end{figure}
 
-\textbf{Lettura della figura~\ref{fig:editor-bell} (UC1).} I controlli distinguono dimensione del registro, target dei gate locali e direzione di CNOT (RF01--03). La sequenza temporale etichetta ogni operazione e permette di rimuoverne una specifica occorrenza. Annulla, Ripristina e Svuota rendono osservabile la gestione della cronologia (RF04). Il selettore del registro è disabilitato quando la sequenza non è vuota: la UI previene un'azione che il dominio rifiuterebbe comunque. Lo stato |0\ensuremath{\rangle} accanto a ciascun qubit rappresenta la preparazione iniziale, non un'anteprima dello stato finale.
+\textbf{Lettura della figura~\ref{fig:editor-bell} (UC1).} I controlli distinguono dimensione del registro, target dei gate locali e direzione di CNOT (RF01--03). La sequenza mostra ogni operazione con il suo target e permette di rimuoverne una specifica occorrenza. Annulla, Ripristina e Svuota gestiscono la cronologia (RF04). Il selettore del registro è disabilitato quando la sequenza non è vuota, così l'interfaccia evita un'azione che il dominio rifiuterebbe comunque. Lo stato $\ket{0}$ accanto a ciascun qubit è la preparazione iniziale.
 
 \begin{figure}[H]
 \centering
 \begin{adjustbox}{max width=\textwidth,max totalheight=0.68\textheight,keepaspectratio}
 \includegraphics{docs/images/results-bell.png}
 \end{adjustbox}
-\caption{Risultati di Bell: probabilità teoriche e conteggi del campionamento.}
+\caption{Risultati di Bell, probabilità teoriche e conteggi del campionamento.}
 \label{fig:results-bell}
 \end{figure}
 
-\textbf{Lettura della figura~\ref{fig:results-bell} (UC2 e UC3).} Le probabilità teoriche sono separate dai conteggi delle 1000 prove (RF06--07). Le quattro categorie sono sempre presenti, anche con conteggio zero. Ripetere l'esperimento conserva la preparazione ma produce un nuovo campionamento; Modifica circuito riprende la stessa sessione (RF08). Il risultato 465/535 della schermata appartiene al test con seed noto e non è un valore atteso per ogni esecuzione interattiva.
+\textbf{Lettura della figura~\ref{fig:results-bell} (UC2 e UC3).} Le probabilità teoriche sono separate dai conteggi delle 1000 prove (RF06--07) e le quattro categorie compaiono anche con conteggio zero. Ripeti misura conserva la preparazione e produce un nuovo campionamento, Modifica circuito riporta alla stessa sessione (RF08). La coppia 465/535 della schermata viene dal test di integrazione con seed fisso.
 
-Le scelte grafiche rispondono a tre domande dell'utente: quale qubit sto modificando, in quale ordine si applicano le operazioni, quali dati sono teorici e quali osservati. Non viene mostrata una sfera di Bloch: il risultato congiunto a due qubit non è rappresentabile come un singolo punto sulla sfera di un qubit puro.
+Le scelte grafiche rispondono a tre domande dell'utente, cioè quale qubit sta modificando, in che ordine si applicano le operazioni e quali dati sono teorici e quali osservati (RNF07). Non c'è una sfera di Bloch perché lo stato congiunto di due qubit non si rappresenta come un punto sulla sfera di un singolo qubit.
 
 \section{Casi d'uso}
 \label{sec:usecase}
@@ -345,91 +342,107 @@ Le scelte grafiche rispondono a tre domande dell'utente: quale qubit sto modific
 \begin{adjustbox}{max width=\textwidth,max totalheight=0.68\textheight,keepaspectratio}
 \includegraphics{docs/diagrams/00-use-cases.png}
 \end{adjustbox}
-\caption{Casi d'uso principali e confine del sistema.}
+\caption{Diagramma dei casi d'uso e confine del sistema.}
 \label{fig:00-use-cases}
 \end{figure}
 
-Il confine racchiude il software e le ellissi rappresentano obiettivi dello Studente. Le associazioni indicano la partecipazione dell'attore. Non introduciamo relazioni \code{include} o \code{extend}: i tre obiettivi possono essere descritti senza forzare riuso obbligatorio o estensioni condizionali. Le precondizioni esprimono le relazioni temporali necessarie.
+Il rettangolo è il confine del sistema, le ellissi sono gli obiettivi dello Studente e le linee indicano che l'attore partecipa al caso d'uso. Non ci sono relazioni \code{include} o \code{extend} perché i tre obiettivi sono indipendenti e nessuno contiene obbligatoriamente o estende un altro. L'ordine temporale fra i casi d'uso è espresso dalle precondizioni.
 
-\subsection{UC1 --- Comporre e correggere un circuito}
+\begin{table}[H]
+\centering
+\small
+\caption{Requisiti coperti da ciascun caso d'uso}
+\label{tab:uc-req}
+\begin{tabular}{lll}
+\toprule
+Caso d'uso & Requisiti funzionali & Requisiti non funzionali \\
+\midrule
+UC1 Comporre e correggere & RF01, RF02, RF03, RF04 & RNF06, RNF07 \\
+UC2 Misurare e interpretare & RF05, RF06, RF07, RF09 & RNF03, RNF04 \\
+UC3 Ripetere e riprendere & RF06, RF08, RF09 & RNF03, RNF04 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textbf{Attore:} Studente. \textbf{Obiettivo:} ottenere la sequenza voluta, con target e ordine corretti. \textbf{Precondizioni:} editor aperto, nessuna misura in corso. \textbf{Trigger:} scelta di un'operazione di editing.
+\subsection{UC1. Comporre e correggere un circuito}
 
-\textbf{Flusso principale:}
+\textbf{Attore} Studente. \textbf{Obiettivo} ottenere la sequenza voluta, con target e ordine corretti. \textbf{Precondizioni} editor aperto, nessuna misura in corso. \textbf{Evento scatenante} scelta di un'operazione di modifica.
+
+\textbf{Flusso principale}
 
 \begin{enumerate}
 \item Lo Studente sceglie 1 o 2 qubit a circuito vuoto.
-\item Seleziona il target e aggiunge un gate; oppure seleziona controllo e target di CNOT.
-\item Il sistema verifica la compatibilità dell'operazione con il registro e la aggiunge alla fine della sequenza.
-\item Il sistema registra il comando e ridisegna la sequenza usando i dati della sessione.
-\item Lo Studente ripete le operazioni finché il circuito è completo.
+\item Seleziona il target e aggiunge un gate, oppure sceglie la direzione di CNOT.
+\item Il sistema verifica che l'operazione sia compatibile con il registro e la aggiunge in fondo alla sequenza.
+\item Il sistema registra la modifica nella cronologia e ridisegna la sequenza.
+\item Lo Studente ripete i passi 2--4 finché il circuito è completo.
 \end{enumerate}
 
-\textbf{Alternative:} rimozione di una specifica occorrenza; svuotamento; annullamento dell'ultima modifica; ripristino dell'ultima modifica annullata. Un'azione nuova dopo Undo elimina il ramo Redo. Cambiare registro è permesso soltanto a circuito vuoto e avvia una nuova cronologia; l'interfaccia comunica questa scelta.
+\textbf{Flussi alternativi} rimozione di una specifica occorrenza, svuotamento, annullamento dell'ultima modifica, ripristino dell'ultima modifica annullata. Una nuova modifica dopo un annullamento elimina il ramo di ripristino. Il cambio del numero di qubit è permesso solo a circuito vuoto e avvia una nuova cronologia.
 
-\textbf{Errori/condizioni limite:} CNOT con un qubit non è selezionabile; il dominio rifiuta comunque target invalidi. Undo/Redo senza cronologia sono innocui e disabilitati nella vista. Un indice di rimozione non valido è rifiutato e non entra nella cronologia.
+\textbf{Flussi di errore} con un qubit CNOT non è selezionabile e il dominio rifiuta comunque target non validi. Annulla e Ripristina senza cronologia non hanno effetto e sono disabilitati. Un indice di rimozione non valido è rifiutato e non entra nella cronologia.
 
-\textbf{Postcondizione di successo:} circuito e cronologia coerenti; la vista rappresenta lo stato del modello. \textbf{Garanzia minima:} una validazione fallita non viene registrata come modifica riuscita. Questo non garantisce rollback per un comando arbitrario che modifichi il ricevitore e poi sollevi un errore: i comandi incorporati validano prima della mutazione prevista.
+\textbf{Postcondizione} circuito e cronologia coerenti e vista allineata al modello. Una modifica rifiutata non compare nella cronologia.
 
-\textbf{Esempio:} H(q0), X(q1), H(q0). Rimuovere il primo H e annullare deve reinserirlo in posizione zero, senza confonderlo con il secondo H.
+\textbf{Esempio} H(q0), X(q1), H(q0). Se si rimuove il primo H e poi si annulla, H torna in posizione zero e non viene confuso con il secondo H.
 
-\subsection{UC2 --- Misurare e interpretare un circuito}
+\subsection{UC2. Misurare e interpretare un circuito}
 
-\textbf{Attore:} Studente. \textbf{Obiettivo:} confrontare previsione matematica e risultati campionati. \textbf{Precondizioni:} editor aperto e pronto; circuito valido, anche vuoto. \textbf{Trigger:} pulsante Misura.
+\textbf{Attore} Studente. \textbf{Obiettivo} confrontare la previsione matematica con i risultati campionati. \textbf{Precondizioni} editor aperto e circuito valido, anche vuoto. \textbf{Evento scatenante} pulsante Misura.
 
-\textbf{Flusso principale:}
+\textbf{Flusso principale}
 
 \begin{enumerate}
 \item Il sistema cattura uno snapshot immutabile del circuito corrente.
-\item Segna la misura come attiva, disabilita la vista e avvia il worker.
+\item Segna la misura come attiva, disabilita la vista e avvia il calcolo in background.
 \item Il motore prepara lo stato tutto zero e applica le operazioni nell'ordine visualizzato.
 \item Calcola le probabilità della base computazionale e campiona 1000 prove indipendenti.
-\item Il sistema riceve il risultato sul thread JavaFX, sblocca l'interfaccia e apre l'istogramma.
+\item Il sistema riceve il risultato sul thread JavaFX, riabilita l'interfaccia e apre l'istogramma.
 \item Lo Studente confronta probabilità, conteggi e stati impossibili.
 \end{enumerate}
 
-\textbf{Alternative:} circuito vuoto: tutti i risultati sono nello stato zero. Registro a un qubit: due stati; a due qubit: quattro stati. Una richiesta mentre esiste un Task attivo viene ignorata dal coordinatore, oltre al blocco grafico.
+\textbf{Flussi alternativi} con il circuito vuoto tutte le prove danno lo stato zero. Con un qubit compaiono due stati, con due qubit quattro. Una seconda richiesta durante il calcolo viene ignorata.
 
-\textbf{Errori:} un errore del worker ripristina \code{running=false} e produce un messaggio. La chiusura dell'applicazione richiede la cancellazione del Task; il motore controlla l'interruzione durante evoluzione e campionamento.
+\textbf{Flussi di errore} se il calcolo fallisce l'interfaccia torna disponibile e compare un messaggio di errore. Alla chiusura dell'applicazione il calcolo in corso viene interrotto.
 
-\textbf{Postcondizione:} risultato riferito allo snapshot, circuito originale intatto, conteggi totali pari a 1000. \textbf{Esempio di accettazione:} H(q0) e CNOT(q0\ensuremath{\rightarrow}q1) generano probabilità [0.5, 0, 0, 0.5]. I conteggi di 01 e 10 devono essere zero; quelli di 00 e 11 non devono necessariamente essere 500.
+\textbf{Postcondizione} il risultato si riferisce allo snapshot, il circuito nell'editor è intatto e i conteggi sommano a 1000. \textbf{Esempio di accettazione} H(q0) e CNOT(q0\ensuremath{\rightarrow}q1) danno probabilità [0.5, 0, 0, 0.5], i conteggi di 01 e 10 sono zero, quelli di 00 e 11 sono vicini a 500 ma non necessariamente uguali.
 
-\subsection{UC3 --- Ripetere l'esperimento e riprendere la modifica}
+\subsection{UC3. Ripetere l'esperimento e riprendere la modifica}
 
-\textbf{Attore:} Studente. \textbf{Obiettivo:} confrontare più campionamenti o modificare una preparazione precedente senza ricostruirla. \textbf{Precondizioni:} istogramma visualizzato dopo una misura riuscita. \textbf{Trigger:} Ripeti oppure Modifica circuito.
+\textbf{Attore} Studente. \textbf{Obiettivo} confrontare più campionamenti o modificare la preparazione senza ricostruirla. \textbf{Precondizioni} istogramma visualizzato dopo una misura riuscita. \textbf{Evento scatenante} Ripeti misura oppure Modifica circuito.
 
-\textbf{Flusso principale:}
+\textbf{Flusso principale}
 
 \begin{enumerate}
 \item Lo Studente sceglie di ripetere le 1000 prove.
 \item Il sistema avvia una nuova misura sul circuito conservato nella sessione.
-\item L'istogramma viene aggiornato con il nuovo risultato; la distribuzione teorica rimane la stessa.
+\item L'istogramma si aggiorna con i nuovi conteggi, mentre la distribuzione teorica resta la stessa.
 \item Lo Studente sceglie Modifica circuito.
-\item Il sistema mostra nuovamente il registro e la sequenza precedentemente composti.
-\item Lo Studente riprende la modifica e può annullare o ripristinare le azioni conservate nella cronologia.
+\item Il sistema mostra di nuovo il registro e la sequenza composti in precedenza.
+\item Lo Studente riprende la modifica e può annullare o ripristinare le azioni precedenti.
 \end{enumerate}
 
-\textbf{Alternative/errori:} i conteggi possono coincidere per caso fra due campionamenti: non sarebbe un errore. Un ricalcolo fallito mantiene disponibile la navigazione dopo il ripristino dello stato pronto. Il ritorno all'editor non crea una nuova sessione.
+\textbf{Flussi alternativi e di errore} due campionamenti possono dare per caso gli stessi conteggi. Se una ripetizione fallisce compare il messaggio di errore e la navigazione resta disponibile.
 
-\textbf{Postcondizione:} registro, sequenza e cronologia sono conservati; il ritorno all'editor non richiede di ricomporre il circuito. Il meccanismo di condivisione della sessione è descritto nel design (capitolo sull'architettura), separatamente dall'obiettivo dell'attore.
+\textbf{Postcondizione} registro, sequenza e cronologia sono conservati e il ritorno all'editor non crea una nuova sessione.
 
-\chapter{Architettura e dipendenze}
+\chapter{Architettura e diagrammi di design}
 \label{chap:architettura}
 
-L'applicazione è un \textbf{monolite desktop con separazione in livelli e dipendenze rivolte al dominio}. Applica i principi di clean architecture in scala ridotta; non introduce servizi remoti o moduli Maven separati senza necessità.
+L'applicazione è un \textbf{monolite desktop a livelli con le dipendenze rivolte verso il dominio}, cioè la regola delle dipendenze della clean architecture applicata in piccolo. Le entità (\code{model}) non conoscono nessun altro livello, i casi d'uso (\code{application} e \code{simulation}) dipendono solo dalle entità, l'interfaccia JavaFX (\code{controller} e \code{ui}) dipende dai casi d'uso.
 
 \begingroup
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.2}
-\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.4\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.42\linewidth-2\tabcolsep\relax}}
-\caption{Architettura e dipendenze}\\
+\begin{longtable}{P{0.18}P{0.4}P{0.42}}
+\caption{Package, responsabilità e dipendenze}\\
 \toprule
-\textbf{Package} & \textbf{Responsabilità} & \textbf{Dipendenze rilevanti} \\
+\textbf{Package} & \textbf{Responsabilità} & \textbf{Dipende da} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Package} & \textbf{Responsabilità} & \textbf{Dipendenze rilevanti} \\
+\textbf{Package} & \textbf{Responsabilità} & \textbf{Dipende da} \\
 \midrule
 \endhead
 \midrule
@@ -437,103 +450,117 @@ L'applicazione è un \textbf{monolite desktop con separazione in livelli e dipen
 \endfoot
 \bottomrule
 \endlastfoot
-\code{model.math} & Valori complessi e matrici immutabili & JDK \\
-\code{model.quantum} & Registro, operazioni, snapshot, risultati e invarianti & Matematica, JDK \\
-\code{simulation} & Contratto del motore e algoritmo state-vector & Dominio, JDK \\
-\code{application} & Sessione e casi d'uso dell'editor & Dominio, contratto SimulationEngine \\
-\code{application.command} & Modifiche reversibili e cronologia & Circuito, JDK \\
-\code{controller} & Eventi e presentazione & Sessione, Navigator, JavaFX \\
-\code{ui} & Caricamento viste, esecuzione asincrona, errori & Sessione, controller, JavaFX \\
+\code{model.math} & Numeri complessi e matrici immutabili & JDK \\
+\code{model.quantum} & Stato, operazioni, circuito, snapshot, risultati & \code{model.math} \\
+\code{simulation} & Contratto del motore e algoritmo state-vector & \code{model} \\
+\code{application} & Sessione e casi d'uso dell'editor & \code{model}, contratto \code{SimulationEngine} \\
+\code{application.command} & Modifiche reversibili e cronologia & \code{model.quantum} \\
+\code{controller} & Eventi e presentazione & Sessione, \code{Navigator}, JavaFX \\
+\code{ui} & Caricamento viste, misura asincrona, errori & Sessione, controller, JavaFX \\
 \code{MainApp} & Composizione e ciclo di vita & Implementazioni concrete \\
 \end{longtable}
 \endgroup
 
-Il dominio non importa controller o JavaFX. La sessione riceve \code{SimulationEngine} dal costruttore; non crea un motore concreto. \code{MainApp} sceglie \code{StateVectorSimulator} e \code{Random}. Le dipendenze di costruzione si concentrano nel punto di composizione. La presenza di riferimenti fra Navigator e controller resta un dettaglio del livello di presentazione e non si propaga al dominio.
+La sessione riceve \code{SimulationEngine} dal costruttore e non crea un motore concreto. \code{MainApp} sceglie \code{StateVectorSimulator} e la sorgente casuale, quindi le dipendenze concrete sono raccolte in un solo punto di composizione.
+
+Il design è descritto con le cinque tipologie di diagramma consigliate, classi, oggetti, sequenza, attività e stati. Il diagramma delle classi è diviso in due viste, una per il dominio e una per il livello applicativo, così ogni pattern è rappresentato con i suoi partecipanti.
 
 \Needspace{0.65\textheight}
-\section{D1 --- Class diagram del nucleo}
+\section{D1. Diagramma delle classi del dominio}
 
 \begin{figure}[H]
 \centering
 \begin{adjustbox}{max width=\textwidth,max totalheight=0.68\textheight,keepaspectratio}
 \includegraphics{docs/diagrams/01-domain-classes.png}
 \end{adjustbox}
-\caption{Diagramma delle classi del dominio e del contratto di simulazione.}
+\caption{D1, classi del dominio e contratto di simulazione (pattern Strategy).}
 \label{fig:01-domain-classes}
 \end{figure}
 
-Il diagramma mostra il confine di estensione più importante. \code{SingleQubitGate} e \code{ControlledNot} realizzano \code{QuantumOperation}; il motore invoca il contratto comune. Uno snapshot contiene zero o più operazioni ordinate. Il motore realizza \code{SimulationEngine} e produce \code{MeasurementResult}. Le frecce tratteggiate indicano realizzazione o dipendenza; il triangolo vuoto identifica la realizzazione dell'interfaccia. Il diagramma è selettivo: non duplica ogni metodo di utilità del codice.
+Il diagramma mostra il punto di estensione principale. \code{SingleQubitGate} e \code{ControlledNot} realizzano l'interfaccia \code{QuantumOperation} e il simulatore invoca solo il contratto comune. Uno snapshot contiene zero o più operazioni ordinate. \code{StateVectorSimulator} realizza \code{SimulationEngine} e produce un \code{MeasurementResult}. Le frecce tratteggiate con triangolo vuoto indicano la realizzazione di un'interfaccia, quelle tratteggiate semplici una dipendenza. Sono riportati solo i metodi utili a capire le collaborazioni.
+
+\Needspace{0.7\textheight}
+\section{D2. Diagramma delle classi del livello applicativo}
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\textwidth,max totalheight=0.7\textheight,keepaspectratio}
+\input{docs/diagrams/01b-application-classes.tex}
+\end{adjustbox}
+\caption{D2, sessione e comandi di modifica (pattern Facade e Command).}
+\label{fig:02-application-classes}
+\end{figure}
+
+\code{SimulatorSession} è l'unico oggetto che i controller usano per modificare e misurare il circuito. Possiede (composizione) il circuito e la cronologia e riceve il motore come interfaccia. \code{CommandHistory} conserva due pile di \code{EditCommand}. I tre comandi concreti realizzano l'interfaccia e agiscono tutti sullo stesso \code{Circuit}, che nel pattern Command ha il ruolo di Receiver. Sotto il nome di ogni classe è indicato il ruolo che ricopre nel pattern.
 
 \Needspace{0.65\textheight}
-\section{D2 --- Object diagram della sessione}
+\section{D3. Diagramma degli oggetti della sessione}
 
 \begin{figure}[H]
 \centering
 \begin{adjustbox}{max width=\textwidth,max totalheight=0.68\textheight,keepaspectratio}
 \includegraphics{docs/diagrams/02-runtime-objects.png}
 \end{adjustbox}
-\caption{Diagramma degli oggetti: riferimenti condivisi durante una sessione.}
+\caption{D3, oggetti e riferimenti condivisi dopo la preparazione di Bell.}
 \label{fig:02-runtime-objects}
 \end{figure}
 
-Qui i rettangoli rappresentano \textbf{istanze}, con nome \code{istanza:Tipo} sottolineato. L'editor e il navigatore puntano alla stessa sessione; la sessione mantiene circuito, motore e cronologia. I comandi conservano il riferimento al circuito su cui operano. Quando si cambia vista viene ricreato il controller, mentre la sessione sopravvive. Questo diagramma risponde a una domanda che quello delle classi non risolve: ``quali oggetti sono effettivamente condivisi?''. La figura e il sorgente PlantUML includono entrambi i comandi H e CNOT presenti nella cronologia.
+Il diagramma fotografa la sessione dopo aver aggiunto H e CNOT. I rettangoli sono istanze, indicate come \texttt{nome: Tipo}. L'editor e il navigatore puntano alla stessa sessione, che contiene circuito, motore e cronologia. I due comandi nella pila di annullamento puntano allo stesso circuito. Quando si cambia schermata il controller viene ricreato ma la sessione resta la stessa, ed è questo che permette a UC3 di ritrovare il circuito. Il diagramma delle classi non mostra questa condivisione, quello degli oggetti sì.
 
 \Needspace{0.65\textheight}
-\section{D3 --- Sequence diagram della misura}
+\section{D4. Diagramma di sequenza della misura}
 
 \begin{figure}[H]
 \centering
 \begin{adjustbox}{max width=\textwidth,max totalheight=0.68\textheight,keepaspectratio}
 \includegraphics{docs/diagrams/03-measure-sequence.png}
 \end{adjustbox}
-\caption{Diagramma di sequenza della misura asincrona: successo ed errore.}
+\caption{D4, sequenza della misura asincrona con ramo di successo e di errore.}
 \label{fig:03-measure-sequence}
 \end{figure}
 
-Il coordinatore acquisisce lo snapshot \textbf{prima} di avviare il Task. Il worker usa quello snapshot e non legge la lista mutabile dell'editor. Il motore restituisce il risultato; JavaFX consegna \code{succeeded} sul thread grafico. Il coordinatore libera lo stato occupato prima di chiamare il navigatore. Il diagramma presenta sia il percorso di successo sia il ramo di errore, mediante un frammento alternativo. Questo ordine evita accessi concorrenti all'editor e aggiornamenti grafici dal worker.
+La sequenza realizza UC2. Il coordinatore acquisisce lo snapshot \textbf{prima} di avviare il Task, così il worker non legge mai la lista modificabile dell'editor. Il motore applica le operazioni in ordine, campiona e restituisce il risultato, che JavaFX consegna sul thread grafico. Il frammento \code{alt} mostra i due esiti. In entrambi il coordinatore libera lo stato occupato prima di chiamare il navigatore, che apre l'istogramma oppure mostra l'errore.
 
 \Needspace{0.65\textheight}
-\section{D4 --- Activity diagram della cronologia}
+\section{D5. Diagramma delle attività della cronologia}
 
 \begin{figure}[H]
 \centering
 \begin{adjustbox}{max width=\textwidth,max totalheight=0.68\textheight,keepaspectratio}
 \includegraphics{docs/diagrams/04-edit-activity.png}
 \end{adjustbox}
-\caption{Diagramma delle attività relativo alla cronologia delle modifiche.}
+\caption{D5, attività di modifica, annullamento e ripristino.}
 \label{fig:04-edit-activity}
 \end{figure}
 
-La decisione iniziale distingue tre percorsi alternativi: nuova modifica, annullamento, ripristino. Non sono attività parallele. Dopo una nuova modifica riuscita il comando entra nello stack Undo e lo stack Redo viene svuotato. Undo e Redo spostano lo stesso oggetto comando solo dopo il successo dell'operazione. Il nodo di merge riunisce i percorsi alternativi prima del ridisegno. Il diagramma distingue l'azione scelta dalla sua disponibilità e rappresenta anche il ramo di fallimento della modifica; nella UI i controlli non disponibili sono disabilitati.
+Il diagramma descrive il comportamento di \code{CommandHistory} nei flussi di UC1. La prima decisione sceglie fra tre percorsi alternativi, nuova modifica, annullamento e ripristino. Dopo una modifica riuscita il comando entra nella pila Undo e la pila Redo viene svuotata, se la modifica fallisce la cronologia non cambia. Annulla e Ripristina spostano lo stesso oggetto comando da una pila all'altra solo dopo il successo dell'operazione. Il nodo di merge finale riunisce i percorsi prima del ridisegno.
 
 \Needspace{0.65\textheight}
-\section{D5 --- State diagram del coordinatore}
+\section{D6. Diagramma degli stati del coordinatore della misura}
 
 \begin{figure}[H]
 \centering
 \begin{adjustbox}{max width=\textwidth,max totalheight=0.68\textheight,keepaspectratio}
 \includegraphics{docs/diagrams/05-measure-states.png}
 \end{adjustbox}
-\caption{Diagramma degli stati del coordinatore della misura.}
+\caption{D6, stati di \texttt{MeasurementRunner}.}
 \label{fig:05-measure-states}
 \end{figure}
 
-Gli stati descrivono il comportamento del coordinatore, non una gerarchia di classi State. Da Pronto una richiesta avvia il calcolo. In calcolo una nuova richiesta è ignorata. Successo, Fallimento e Annullato sono esiti transitori: \code{finish()} ripristina \code{running=false}, e successivamente viene eseguita l'eventuale callback. La chiusura può richiedere la cancellazione; il worker è anche daemon e non deve mantenere in vita il processo.
-
-Le sei figure complessive comprendono \textbf{un diagramma dei casi d'uso e cinque diagrammi di design}. I \code{.puml} sono sorgenti UML modificabili; PNG e SVG sono generati direttamente dagli stessi sorgenti PlantUML, senza un secondo disegno manuale da mantenere.
+Gli stati descrivono il ciclo di vita di \code{MeasurementRunner}, che realizza RF09. Da Pronto una richiesta cattura lo snapshot e avvia il calcolo. In calcolo una nuova richiesta viene ignorata. Successo, Fallimento e Annullato sono stati di passaggio, in cui \code{finish()} riporta \code{running} a falso prima di eseguire l'eventuale callback. Il ciclo è semplice e due valori booleani bastano a implementarlo, quindi non serve il pattern State.
 
 \chapter{Design pattern e principi di progettazione}
 
-\section{Strategy --- trasformazioni quantistiche}
+\section{Strategy per le trasformazioni quantistiche}
 
-\textbf{Problema:} applicare operazioni diverse senza accoppiare il ciclo della simulazione a ogni tipo concreto.
+\textbf{Problema.} Il ciclo di simulazione deve applicare operazioni di tipo diverso (gate su un qubit, CNOT) senza conoscere ciascun tipo concreto.
 
-\textbf{Partecipanti:} Context = \code{StateVectorSimulator.evolve}; Strategy = \code{QuantumOperation}; ConcreteStrategy = \code{SingleQubitGate} e \code{ControlledNot}; stato elaborato = \code{StateVector}.
+\textbf{Partecipanti} (figura~\ref{fig:01-domain-classes}). Context \code{StateVectorSimulator}, Strategy \code{QuantumOperation}, ConcreteStrategy \code{SingleQubitGate} e \code{ControlledNot}. Lo stato elaborato è \code{StateVector}.
 
-\textbf{Collaborazione:} il Context percorre la sequenza e delega a \code{apply}. Il gate locale applica una matrice su coppie di ampiezze; CNOT permuta le ampiezze in funzione del controllo. Il motore non deve aggiungere un ramo specifico per CNOT.
+\textbf{Collaborazione.} Il Context scorre la sequenza e delega a \code{apply}. Il gate locale applica una matrice alle coppie di ampiezze, CNOT scambia le ampiezze in base al controllo. Nel motore non c'è nessun ramo specifico per CNOT.
 
 \Needspace{8\baselineskip}
-\textbf{Estratto dell'implementazione} (StateVectorSimulator.java):
+\textbf{Estratto dell'implementazione} (\code{StateVectorSimulator.java})
 
 \begin{lstlisting}[language=Java]
     public StateVector evolve(CircuitSnapshot circuit) {
@@ -549,22 +576,22 @@ Le sei figure complessive comprendono \textbf{un diagramma dei casi d'uso e cinq
     }
 \end{lstlisting}
 
-Il motore verifica anche che la strategia restituisca uno stato e non cambi la dimensione del registro: violare questo contratto produce un errore esplicito. Il riferimento \code{operation} ha tipo astratto; il dispatch seleziona il comportamento concreto. La chiamata \code{checkInterrupted()} appartiene al controllo del calcolo e non altera il contratto matematico della trasformazione.
+Il riferimento \code{operation} ha tipo astratto e il binding dinamico sceglie il comportamento concreto. Il motore controlla anche che ogni strategia restituisca uno stato della stessa dimensione, così un'implementazione scorretta produce subito un errore esplicito.
 
-\textbf{Beneficio:} estensione e test separati delle trasformazioni. \textbf{Costo:} un'interfaccia e oggetti per le operazioni. Il catalogo dei gate della UI resta esplicito: aggiungere un nuovo tipo supportato dall'interfaccia può richiedere aggiornamenti di presentazione. OCP non significa che ogni file sia chiuso a qualsiasi modifica futura.
+\textbf{Motivazione e costi.} Le trasformazioni si estendono e si testano separatamente. Il costo è un'interfaccia in più e un oggetto per ogni operazione. Aggiungere un nuovo tipo di operazione non tocca il motore, ma richiede di aggiornare la palette dell'interfaccia.
 
-\code{SimulationEngine} è anche un punto di sostituzione per il servizio completo. Esiste un solo motore di produzione: i test iniettano un sostituto per verificare la sessione. Non presentiamo questo come due algoritmi fisici già implementati. \code{DoubleSupplier} consente inoltre di sostituire la sorgente casuale con una sequenza controllata.
+Lo stesso principio vale per \code{SimulationEngine}, che la sessione usa come interfaccia. Nei test la sessione riceve un motore sostitutivo, e la sorgente casuale \code{DoubleSupplier} si sostituisce con una sequenza controllata.
 
-\section{Command --- editing reversibile}
+\section{Command per le modifiche reversibili}
 
-\textbf{Problema:} ricordare cosa è stato fatto, non soltanto lo stato attuale.
+\textbf{Problema.} Per annullare e ripristinare bisogna ricordare le azioni eseguite e non solo lo stato attuale del circuito.
 
-\textbf{Partecipanti:} Command = \code{EditCommand}; ConcreteCommand = \code{AddGateCommand}, \code{RemoveGateCommand}, \code{ClearCircuitCommand}; Invoker = \code{CommandHistory}; Receiver = \code{Circuit}; Client = \code{SimulatorSession}.
+\textbf{Partecipanti} (figura~\ref{fig:02-application-classes}). Command \code{EditCommand}, ConcreteCommand \code{AddGateCommand}, \code{RemoveGateCommand} e \code{ClearCircuitCommand}, Invoker \code{CommandHistory}, Receiver \code{Circuit}, Client \code{SimulatorSession}.
 
-L'aggiunta conserva operazione e indice, la rimozione conserva l'operazione rimossa e la sua posizione, lo svuotamento conserva la sequenza precedente. Il contratto espone \code{execute()} e \code{undo()}. Il ripristino richiama \code{execute()} sul comando già noto.
+\textbf{Collaborazione.} Ogni comando conserva ciò che serve per tornare indietro. L'aggiunta ricorda operazione e indice, la rimozione l'operazione rimossa e la sua posizione, lo svuotamento la sequenza precedente. L'interfaccia espone \code{execute()} e \code{undo()} e il ripristino richiama \code{execute()} sullo stesso comando.
 
 \Needspace{8\baselineskip}
-\textbf{Estratto dell'Invoker} (CommandHistory.java):
+\textbf{Estratto dell'Invoker} (\code{CommandHistory.java})
 
 \begin{lstlisting}[language=Java]
     public void undo() {
@@ -574,41 +601,41 @@ L'aggiunta conserva operazione e indice, la rimozione conserva l'operazione rimo
     }
 \end{lstlisting}
 
-Prima viene tentato \code{undo()} sul comando in cima, poi lo stesso comando viene trasferito nell'altra pila. L'ordine delle istruzioni preserva la cronologia se l'annullamento fallisce prima di completare l'azione. Il comportamento del ricevitore dipende dai contratti dei comandi incorporati, non da un meccanismo generale di transazione.
+Il comando viene spostato nell'altra pila solo dopo che \code{undo()} è terminato senza errori, così un annullamento fallito lascia la cronologia invariata.
 
-\textbf{Beneficio:} la UI non ricostruisce lo stato precedente e la cronologia non conosce i singoli tipi di modifica. \textbf{Costo:} più classi e memoria per la cronologia, attualmente non limitata. I comandi appartengono a una sola cronologia e non vanno riusati arbitrariamente o eseguiti fuori ordine.
+\textbf{Motivazione e costi.} L'interfaccia grafica non deve ricostruire lo stato precedente e la cronologia non conosce i tipi concreti di modifica. Il costo è qualche classe in più e la memoria occupata dalla cronologia, che oggi non ha un limite.
 
-\section{Facade --- sessione applicativa}
+\section{Facade per la sessione applicativa}
 
-\textbf{Problema:} i controller non devono coordinare direttamente circuito, comandi, cronologia e motore.
+\textbf{Problema.} I controller non devono coordinare direttamente circuito, comandi, cronologia e motore.
 
-\textbf{Partecipanti:} Client = controller e adapter; Facade = \code{SimulatorSession}; sottosistema = \code{Circuit}, \code{CommandHistory}, comandi e contratto del motore.
+\textbf{Partecipanti} (figura~\ref{fig:02-application-classes}). Facade \code{SimulatorSession}, client i controller e \code{MeasurementRunner}, sottosistema \code{Circuit}, \code{CommandHistory}, i comandi e il motore.
 
-La facciata offre richieste leggibili: aggiungi, rimuovi, svuota, annulla, ripristina, acquisisci snapshot, misura. Conserva la stessa sessione attraverso la navigazione. \textbf{Beneficio:} punto d'ingresso coerente e facile da testare. \textbf{Costo:} va sorvegliata la dimensione della facciata; non deve assorbire rendering, I/O e algoritmo matematico.
+La facciata offre operazioni con il linguaggio dei casi d'uso, aggiungi, rimuovi, svuota, annulla, ripristina, cambia registro, snapshot e misura. La stessa istanza vive per tutta la durata della finestra.
 
 \Needspace{6\baselineskip}
-\textbf{Esempio del confine della facciata} (SimulatorSession.java):
+\textbf{Esempio} (\code{SimulatorSession.java})
 
 \begin{lstlisting}[language=Java]
     public void addGate(QuantumOperation operation) { history.execute(new AddGateCommand(circuit, operation)); }
 \end{lstlisting}
 
-Il controller esprime una richiesta applicativa; la sessione costruisce il comando e lo affida all'Invoker. La facciata non applica matrici e non disegna nodi grafici: il suo confine di responsabilità si riconosce nel codice.
+Il controller esprime una richiesta, la sessione costruisce il comando e lo affida all'Invoker. La facciata non applica matrici e non disegna l'interfaccia.
 
-\section{Observer --- meccanismo JavaFX riutilizzato}
+\textbf{Motivazione e costi.} C'è un solo punto di ingresso, facile da testare senza JavaFX. Bisogna però evitare che la facciata cresca fino ad assorbire rendering o calcolo.
 
-\code{MeasurementRunner} espone una proprietà booleana in sola lettura. \code{Navigator} collega \code{disableProperty} della radice della vista a questa proprietà: quando cambia \code{running}, la UI si aggiorna tramite il sistema di osservazione del framework. Al cambio vista il vecchio binding viene rimosso.
+\section{Observer tramite le proprietà JavaFX}
 
-Non introduciamo un bus di eventi o una seconda infrastruttura Observer. Questo è un uso del meccanismo già fornito da JavaFX, aggiuntivo rispetto ai tre pattern applicativi precedenti.
+\code{MeasurementRunner} espone la proprietà booleana in sola lettura \code{running}. \code{Navigator} collega a questa proprietà la \code{disableProperty} della vista corrente, quindi quando inizia o finisce una misura l'interfaccia si disabilita o si riabilita da sola. Al cambio di schermata il vecchio collegamento viene rimosso. È il meccanismo Observer già offerto da JavaFX, riutilizzato senza costruirne uno nuovo.
 
-\section{Alternative scartate}
+\section{Pattern valutati e non adottati}
 
 \begin{itemize}
-\item \textbf{Singleton:} una sessione condivisa è sufficiente; renderla globale nasconderebbe dipendenze e ostacolerebbe test e future finestre indipendenti.
-\item \textbf{Factory Method GoF:} \code{setControllerFactory} è una callback di costruzione registrata; non è la gerarchia Creator/ConcreteCreator descritta dagli appunti. La terminologia non deve essere gonfiata per raggiungere un numero di pattern.
-\item \textbf{Builder:} gli oggetti hanno pochi argomenti obbligatori; i costruttori e i record rendono già espliciti i contratti.
-\item \textbf{Composite:} una lista di operazioni non è di per sé una struttura parte-tutto ad albero. Servirebbe un vero requisito di sottocircuiti annidati.
-\item \textbf{State:} il coordinatore ha un ciclo di vita semplice; il diagramma serve a descriverlo, senza obbligare a creare una classe per ogni stato.
+\item \textbf{Singleton.} Basta creare una sessione e passarla ai controller. Renderla globale nasconderebbe la dipendenza e renderebbe più difficili i test.
+\item \textbf{Factory Method.} \code{setControllerFactory} di JavaFX è una funzione che costruisce i controller, non la gerarchia Creator e ConcreteCreator del pattern.
+\item \textbf{Builder.} Gli oggetti hanno pochi parametri obbligatori e i costruttori dei record li rendono già espliciti.
+\item \textbf{Composite.} Una lista di operazioni non è una struttura ad albero. Servirebbe solo con sottocircuiti annidati.
+\item \textbf{State.} Il coordinatore della misura ha un ciclo di vita semplice (figura~\ref{fig:05-measure-states}) e una classe per ogni stato non aggiungerebbe chiarezza.
 \end{itemize}
 
 \section{Principi SOLID e incapsulamento}
@@ -617,14 +644,14 @@ Non introduciamo un bus di eventi o una seconda infrastruttura Observer. Questo 
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.2}
-\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.4\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.42\linewidth-2\tabcolsep\relax}}
-\caption{Principi SOLID e incapsulamento}\\
+\begin{longtable}{P{0.18}P{0.4}P{0.42}}
+\caption{Principi SOLID nel progetto}\\
 \toprule
-\textbf{Principio} & \textbf{Evidenza concreta} & \textbf{Limite e interpretazione} \\
+\textbf{Principio} & \textbf{Dove si vede} & \textbf{Osservazioni} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Principio} & \textbf{Evidenza concreta} & \textbf{Limite e interpretazione} \\
+\textbf{Principio} & \textbf{Dove si vede} & \textbf{Osservazioni} \\
 \midrule
 \endhead
 \midrule
@@ -632,42 +659,114 @@ Non introduciamo un bus di eventi o una seconda infrastruttura Observer. Questo 
 \endfoot
 \bottomrule
 \endlastfoot
-SRP & Matematica, evoluzione, sessione, cronologia e rendering hanno motivi di cambiamento distinti. & Non significa ``una classe con un solo metodo''. Navigator coordina caricamento e navigazione, entrambi responsabilità di presentazione. \\
-OCP & \code{evolve} invoca \code{QuantumOperation}; \code{CommandHistory} dipende da \code{EditCommand}. & Nuove strategie o comandi non richiedono cambiamenti dei rispettivi invocatori; il catalogo UI può cambiare. \\
-LSP & Le operazioni accettano uno stato compatibile e restituiscono uno stato normalizzato della stessa dimensione. & È un contratto comportamentale, non soltanto sintattico. Le implementazioni incorporate sono testate; una futura implementazione deve mantenere le stesse garanzie. \\
-ISP & \code{SimulationEngine} espone la misura; \code{EditCommand} le azioni reversibili; \code{QuantumOperation} trasformazione e metadati pertinenti. & Non servono interfacce per ogni classe: si astrae dove c'è una variazione concreta o un confine utile. \\
-DIP & La sessione riceve \code{SimulationEngine}; la scelta concreta avviene in \code{MainApp}. & Usare il costruttore è dependency injection manuale; non è necessario introdurre un container. \\
+SRP & Matematica, evoluzione, sessione, cronologia e rendering stanno in classi diverse, con motivi di cambiamento diversi. & \code{Navigator} carica le viste e gestisce la navigazione, due compiti dello stesso livello di presentazione. \\
+OCP & \code{evolve} usa solo \code{QuantumOperation}, \code{CommandHistory} solo \code{EditCommand}. & Nuove operazioni o nuovi comandi non cambiano chi li invoca. La palette dell'interfaccia va aggiornata. \\
+LSP & Ogni operazione accetta uno stato valido e restituisce uno stato normalizzato della stessa dimensione. & È un contratto di comportamento, controllato dal motore e verificato dai test. \\
+ISP & \code{SimulationEngine} espone solo la misura, \code{EditCommand} solo \code{execute} e \code{undo}. & Le interfacce esistono dove c'è una variazione reale, non per ogni classe. \\
+DIP & La sessione dipende dall'astrazione \code{SimulationEngine}, la scelta concreta avviene in \code{MainApp}. & Iniezione delle dipendenze tramite costruttore, senza framework. \\
 \end{longtable}
 \endgroup
 
-\code{Complex} è un record immutabile con uguaglianza e hash coerenti. \code{Matrix} copia gli array e non espone setter. Le collezioni dei record quantistici sono copiate e non modificabili. \code{Circuit} rimane mutabile perché rappresenta l'editor, ma non viene esposto dalla sessione. Il worker vede solo \code{CircuitSnapshot}.
+\code{Complex} è un record immutabile con \code{equals} e \code{hashCode} coerenti. \code{Matrix} copia gli array ricevuti e non ha setter. Le liste dei record del dominio sono copie non modificabili. \code{Circuit} è modificabile perché rappresenta l'editor, ma resta nascosto dentro la sessione e il calcolo in background vede solo \code{CircuitSnapshot}.
 
-La coesione aumenta quando i metodi lavorano sullo stesso problema; l'accoppiamento diventa gestibile quando una classe dipende da contratti piccoli e stabili. Non affermiamo ``accoppiamento zero'': la collaborazione fra oggetti è necessaria. Cerchiamo dipendenze esplicite e unidirezionali verso il nucleo.
+Le classi lavorano ciascuna su un solo problema (alta coesione) e dipendono da interfacce piccole e stabili (basso accoppiamento). Le dipendenze vanno in una sola direzione, verso il dominio.
 
-\chapter{Verifica, tracciabilità e validazione}
+\chapter{Verifica e validazione}
 
-I test black box derivano dai requisiti. I test white box derivano invece dalle decisioni presenti nel codice. In entrambi i casi si confronta il risultato osservato con quello atteso. I 38 metodi di test del nucleo sono stati eseguiti con \code{./test.sh} e sono tutti superati. Il test di integrazione JavaFX si esegue separatamente.
+\section{Strategia e livelli di test}
 
-\section{Black box: classi di equivalenza e valori limite}
+Il testing ha due scopi, trovare difetti e dare una misura della qualità del software. I casi di test sono progettati con due prospettive complementari. Le tecniche black box partono dalla specifica (requisiti e casi d'uso) senza guardare il codice, quelle white box partono dalla struttura del codice e puntano a una copertura misurabile. I test sono organizzati su tre livelli.
 
-RF01 ammette registri di uno o due qubit. Per verificare il requisito attraverso l'interfaccia pubblica del simulatore, dividiamo i valori interi di $n$ in tre classi. Scegliamo i due estremi ammessi e i due interi immediatamente esterni. Lasciamo vuoto il circuito per isolare l'effetto della dimensione del registro.
+\begin{itemize}
+\item \textbf{Test di unità} con JUnit 5 su dominio, simulatore e sessione (\code{MathTest}, \code{SimulationTest}, \code{SessionTest}). Sono 38, girano con \texttt{mvn test} senza avviare JavaFX (RNF01) e sono deterministici grazie alla sorgente casuale iniettata (RNF02).
+\item \textbf{Test di integrazione} con \code{FxSmokeTest}, che carica le vere schermate FXML, preme i pulsanti e controlla la collaborazione fra controller, navigatore, coordinatore e sessione, compresi errore, richiesta doppia e cancellazione.
+\item \textbf{Test di sistema e di accettazione} con gli scenari dei casi d'uso eseguiti sull'applicazione completa, per esempio la preparazione di Bell delle figure~\ref{fig:editor-bell} e~\ref{fig:results-bell}.
+\end{itemize}
+
+JUnit 5 offre l'annotazione \code{@Test} per marcare i casi di test e le asserzioni \code{assertEquals}, \code{assertTrue} e \code{assertThrows}. Per i numeri reali \code{assertEquals} accetta una tolleranza, indispensabile perché i calcoli con \code{double} non sono esatti. Ogni test confronta il risultato osservato con un oracolo, cioè la regola che stabilisce il risultato corretto.
+
+\section{Test black box}
+
+\subsection{Classi di equivalenza e valori limite sul numero di qubit}
+
+RF01 ammette registri di 1 o 2 qubit. Il dominio di input (gli interi) si divide in una classe valida e due non valide, disgiunte e che coprono tutto il dominio. L'analisi dei valori limite prova il minimo e il massimo ammessi e i valori subito fuori. L'intervallo valido contiene solo due valori, quindi non esiste un valore intermedio distinto. Il circuito resta vuoto per isolare l'effetto della dimensione del registro.
 
 \begin{center}
-\begin{tabular}{lll}
+\small
+\begin{tabular}{llll}
 \toprule
-Classe & Input & Risultato atteso \\
+Classe & Tipo & Valore provato & Risultato atteso \\
 \midrule
-$n<1$ & $0$ & \texttt{IllegalArgumentException} \\
-$1\leq n\leq 2$ & $1$ & Probabilità $(1,0)$ per $0,1$ \\
- & $2$ & Probabilità $(1,0,0,0)$ per $00,01,10,11$ \\
-$n>2$ & $3$ & \texttt{IllegalArgumentException} \\
+$n<1$ & non valida & $0$ (min$-1$) & \texttt{IllegalArgumentException} \\
+$1\leq n\leq 2$ & valida & $1$ (min) & probabilità $(1,0)$ per $0,1$ \\
+ & valida & $2$ (max) & probabilità $(1,0,0,0)$ per $00,01,10,11$ \\
+$n>2$ & non valida & $3$ (max$+1$) & \texttt{IllegalArgumentException} \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-In \code{SimulationTest}, \code{emptyRegistersHaveAllZeroState} verifica i due casi validi e \code{invalidRegistersTargetsAndStatesAreRejected} controlla il rifiuto dei valori esterni. Un errore sul limite superiore, per esempio, farebbe rifiutare anche il registro da due qubit.
+I casi validi sono in \code{emptyRegistersHaveAllZeroState}, quelli non validi in \code{invalidRegistersTargetsAndStatesAreRejected}. Un errore tipico sul limite superiore, come scrivere \texttt{count >= 2} al posto di \texttt{count > 2}, verrebbe scoperto dal caso $n=2$.
 
-Per CNOT il requisito è invertire il bersaglio solo se il controllo vale 1. Il test \code{cnotTruthTableBothDirections} usa come oracolo la tabella di verità. Per ciascuna delle otto combinazioni verifica che lo stato atteso abbia probabilità 1 e gli altri probabilità 0, con tolleranza $10^{-12}$.
+\subsection{Classi di equivalenza e valori limite sul campionamento}
+
+RF06 accetta un numero di prove positivo. Il generatore casuale deve produrre valori in $[0,1)$, un intervallo di \code{double} chiuso a sinistra e aperto a destra, quindi i limiti vanno scelti tenendo conto del tipo.
+
+\begin{center}
+\small
+\begin{tabular}{lP{0.22}P{0.32}P{0.28}}
+\toprule
+Ingresso & Classe & Valori provati & Risultato atteso \\
+\midrule
+prove & $\leq 0$ non valida & \texttt{Integer.MIN\_VALUE}, $-1$, $0$ & eccezione \\
+ & $\geq 1$ valida & $1$, $4$, $1000$ & conteggi che sommano alle prove \\
+valore casuale & $<0$ non valida & $-0.1$ & eccezione \\
+ & $[0,1)$ valida & $0$, $0.49$, $0.5$, il \code{double} prima di $1$ & stato scelto correttamente \\
+ & $\geq 1$ non valida & $1$, $+\infty$ & eccezione \\
+ & non numerico & \texttt{NaN} & eccezione \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Ogni test non valido contiene un solo valore non valido, così un eventuale fallimento indica esattamente quale controllo manca. I test sono \code{invalidShotsAndRandomSourcesAreRejected} e \code{samplingBoundarySkipsImpossibleStates}, riportato qui sotto.
+
+\begin{lstlisting}[language=Java]
+    @Test void samplingBoundarySkipsImpossibleStates() {
+        double[] values = {0, 0.49, 0.5, Math.nextDown(1.0)};
+        int[] index = {0};
+        var controlled = new StateVectorSimulator(() -> values[index[0]++]);
+        var result = controlled.measure(circuit(2, gate(Gate.H, 0), new ControlledNot(0, 1)), 4);
+        assertEquals(List.of(2, 0, 0, 2), result.counts());
+    }
+\end{lstlisting}
+
+Lo stato di Bell ha probabilità cumulate $0.5$ per 00 e $1$ per 11. I valori $0$ e $0.49$ cadono nell'intervallo di 00, i valori $0.5$ (esattamente sul confine) e il massimo \code{double} minore di $1$ cadono in quello di 11. L'oracolo è che 01 e 10, con probabilità zero, non vengano mai scelti, nemmeno per gli errori di arrotondamento sulla somma.
+
+\subsection{Tabella delle decisioni della cronologia}
+
+Il comportamento di Annulla, Ripristina e di una nuova modifica dipende da più condizioni insieme. La tabella delle decisioni elenca le combinazioni significative (regole) e le azioni attese, con almeno un test per ogni regola.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccc}
+\toprule
+ & R1 & R2 & R3 & R4 & R5 & R6 \\
+\midrule
+Azione richiesta & annulla & annulla & ripristina & ripristina & modifica & modifica \\
+Pila Undo vuota & sì & no & -- & -- & -- & -- \\
+Pila Redo vuota & -- & -- & sì & no & -- & -- \\
+Modifica riuscita & -- & -- & -- & -- & sì & no \\
+\midrule
+Circuito cambia & no & sì & no & sì & sì & no \\
+Comando spostato & no & in Redo & no & in Undo & in Undo & no \\
+Redo svuotata & no & no & no & no & sì & no \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+R1 e R3 sono verificate da \code{emptyHistoryIsSafe}, R2 e R4 da \code{undoRedoPreserveOrderAndDuplicates}, R5 da \code{newEditClearsRedoBranch}, R6 da \code{invalidEditDoesNotEnterHistory} e \code{failedCommandPreservesRedo}.
+
+Anche il test di CNOT usa una tabella come oracolo. \code{cnotTruthTableBothDirections} prova gli otto casi (quattro ingressi per due direzioni) e controlla che lo stato atteso abbia probabilità 1 e gli altri 0, con tolleranza $10^{-12}$.
 
 \begin{center}
 \begin{tabular}{lcccc}
@@ -680,9 +779,93 @@ Uscita con controllo $q_1$ & 00 & 11 & 10 & 01 \\
 \end{tabular}
 \end{center}
 
-\section{White box: decisioni e condizioni del costruttore CNOT}
+\subsection{Test derivati dai casi d'uso}
 
-Il costruttore di \code{ControlledNot} rifiuta indici fuori intervallo o coincidenti. Per decidere quali dati provare, esaminiamo la guardia nel sorgente.
+Dai casi d'uso si ricava almeno un test per ogni flusso, principale, alternativo e di errore. Testare anche i flussi di errore evita la lacuna più frequente di questa tecnica.
+
+\begingroup
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{P{0.18}P{0.4}P{0.42}}
+\caption{Flussi dei casi d'uso e test corrispondenti}\\
+\toprule
+\textbf{Flusso} & \textbf{Scenario} & \textbf{Test} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Flusso} & \textbf{Scenario} & \textbf{Test} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{3}{r}{\small Continua nella pagina seguente}\\
+\endfoot
+\bottomrule
+\endlastfoot
+UC1 principale & Costruzione di Bell con target e direzione scelti nell'interfaccia & \code{FxSmokeTest} \\
+UC1 alternativo & Rimozione di un duplicato, annullamento e ripristino & \code{undoRedoPreserveOrderAndDuplicates} \\
+UC1 alternativo & Svuotamento reversibile, cambio registro a circuito vuoto & \code{clearIsReversible}, \code{changingRegisterRequiresEmptyCircuitAndStartsNewHistory} \\
+UC1 errore & Indice non valido, CNOT su un qubit & \code{invalidEditDoesNotEnterHistory}, \code{changingRegisterRequiresEmptyCircuitAndStartsNewHistory} \\
+UC2 principale & Misura di Bell, nessun risultato 01 o 10, 1000 prove & \code{bellStateHasCorrelationAndNoCrossResults}, \code{FxSmokeTest} \\
+UC2 alternativo & Circuito vuoto, registro a un qubit, seconda richiesta ignorata & \code{emptyRegistersHaveAllZeroState}, \code{FxSmokeTest} \\
+UC2 errore & Errore del motore e cancellazione alla chiusura & \code{FxSmokeTest}, \code{interruptedWorkStopsAndPreservesInterrupt} \\
+UC3 principale & Ripeti misura e ritorno all'editor con circuito conservato & \code{FxSmokeTest} \\
+\end{longtable}
+\endgroup
+
+\section{Test white box}
+
+\subsection{Grafo di flusso di \texttt{evolve} e copertura}
+
+Il metodo \code{evolve}, riportato nella sezione su Strategy, è il cuore del simulatore. Il suo grafo di flusso di controllo ha un nodo per ogni blocco di istruzioni e un arco per ogni possibile passaggio.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\sffamily\small, node distance=0.55cm and 1.4cm,
+  blk/.style={draw=umlline, fill=umlfill, rounded corners=2pt, minimum height=0.75cm, align=center, inner sep=4pt},
+  dec/.style={draw=umlline, fill=umlfill, diamond, aspect=2.4, align=center, inner sep=1pt},
+  arr/.style={-{Stealth[length=6pt]}, umlline},
+  lab/.style={font=\sffamily\scriptsize}]
+\node[blk] (n1) {1 \ \texttt{state = zero(n)}};
+\node[dec, below=of n1] (n2) {2 \ altra\\operazione?};
+\node[blk, below=of n2] (n3) {3 \ \texttt{state = op.apply(state)}};
+\node[dec, below=of n3] (n4) {4 \ dimensione\\cambiata?};
+\node[blk, below=of n4] (n5) {5 \ \code{throw}};
+\node[blk, right=2.2cm of n2] (n6) {6 \ \texttt{return state}};
+\node[blk, below=of n5] (n7) {7 \ fine};
+\draw[arr] (n1) -- (n2);
+\draw[arr] (n2) -- node[lab, right] {sì} (n3);
+\draw[arr] (n2) -- node[lab, above] {no} (n6);
+\draw[arr] (n3) -- (n4);
+\draw[arr] (n4) -- node[lab, right] {sì} (n5);
+\draw[arr] (n4.west) -- ++(-1.2,0) |- node[lab, pos=0.25, left] {no} (n2.west);
+\draw[arr] (n5) -- (n7);
+\draw[arr] (n6) |- (n7);
+\end{tikzpicture}
+\caption{Grafo di flusso di controllo di \texttt{StateVectorSimulator.evolve}.}
+\label{fig:cfg-evolve}
+\end{figure}
+
+Il grafo ha $N=7$ nodi ed $E=8$ archi, quindi la complessità ciclomatica di McCabe è $V(G)=E-N+2=3$, pari al numero di decisioni più uno. Bastano tre cammini linearmente indipendenti per percorrere ogni arco.
+
+\begin{center}
+\small
+\begin{tabular}{lP{0.36}P{0.4}}
+\toprule
+Cammino & Situazione & Test \\
+\midrule
+1-2-6-7 & circuito vuoto, il ciclo non viene eseguito & \code{emptyRegistersHaveAllZeroState} \\
+1-2-3-4-2-6-7 & operazioni valide, una o più iterazioni & \code{xAndDoubleXOnSingleQubit} \\
+1-2-3-4-5-7 & operazione che cambia la dimensione del registro & \code{operationCannotChangeRegisterDimension} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+I tre test eseguono tutte le istruzioni (statement coverage) e prendono entrambe le uscite di ciascuna decisione (decision coverage), che implica la statement coverage. Per la copertura del ciclo il \code{for} viene eseguito zero volte (circuito vuoto), una volta (un solo X), due volte (X seguito da X) e più volte (H, Z, H in \code{hadamardAndInterference}).
+
+\subsection{Copertura delle condizioni nel costruttore di CNOT}
+
+Il costruttore di \code{ControlledNot} contiene una sola decisione composta da cinque condizioni atomiche.
 
 \begin{lstlisting}[language=Java]
 if (control < 0 || control > 1 || target < 0 || target > 1 || control == target) {
@@ -690,7 +873,7 @@ if (control < 0 || control > 1 || target < 0 || target > 1 || control == target)
 }
 \end{lstlisting}
 
-Java valuta l'operatore \texttt{||} da sinistra a destra e si ferma alla prima condizione vera. Per raggiungere la quinta condizione, per esempio, entrambi gli indici devono essere validi. Nella tabella $c$ indica il controllo, $t$ il bersaglio e il trattino una condizione non valutata.
+Java valuta \texttt{||} da sinistra a destra e si ferma alla prima condizione vera. Nella tabella $c$ è il controllo, $t$ il target e il trattino indica una condizione non valutata.
 
 \begin{center}
 \small
@@ -698,17 +881,17 @@ Java valuta l'operatore \texttt{||} da sinistra a destra e si ferma alla prima c
 \toprule
 $(c,t)$ & $c<0$ & $c>1$ & $t<0$ & $t>1$ & $c=t$ & Esito atteso \\
 \midrule
-$(-1,0)$ & V & -- & -- & -- & -- & Eccezione \\
-$(2,0)$ & F & V & -- & -- & -- & Eccezione \\
-$(0,-1)$ & F & F & V & -- & -- & Eccezione \\
-$(0,2)$ & F & F & F & V & -- & Eccezione \\
-$(0,0)$ & F & F & F & F & V & Eccezione \\
-$(0,1)$ & F & F & F & F & F & Gate valido \\
+$(-1,0)$ & V & -- & -- & -- & -- & eccezione \\
+$(2,0)$ & F & V & -- & -- & -- & eccezione \\
+$(0,-1)$ & F & F & V & -- & -- & eccezione \\
+$(0,2)$ & F & F & F & V & -- & eccezione \\
+$(0,0)$ & F & F & F & F & V & eccezione \\
+$(0,1)$ & F & F & F & F & F & gate valido \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Il metodo seguente verifica i sei casi in \code{SimulationTest.java}.
+La decisione assume sia il valore vero sia il valore falso (decision coverage) e ogni condizione è valutata sia vera sia falsa (condition coverage). Inoltre ogni riga da 1 a 5, confrontata con l'ultima, mostra che quella sola condizione basta a cambiare l'esito della decisione. È il criterio MC/DC, ottenuto con $N+1=6$ casi per $N=5$ condizioni. I sei casi sono nel test \code{cnotConstructorShortCircuitPaths}.
 
 \begin{lstlisting}[language=Java]
     @Test void cnotConstructorShortCircuitPaths() {
@@ -721,23 +904,20 @@ Il metodo seguente verifica i sei casi in \code{SimulationTest.java}.
     }
 \end{lstlisting}
 
-I casi esercitano entrambi gli esiti della decisione e ciascuna condizione assume sia il valore vero sia il valore falso. Questa analisi riguarda la singola guardia. La copertura complessiva del programma non è stata misurata.
-
-\clearpage
 \section{Tracciabilità dei requisiti}
 
 \begingroup
 \small
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.2}
-\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.4\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.42\linewidth-2\tabcolsep\relax}}
-\caption{Verifica, tracciabilità e validazione}\\
+\begin{longtable}{P{0.18}P{0.4}P{0.42}}
+\caption{Requisiti, componenti e test}\\
 \toprule
-\textbf{Requisiti} & \textbf{Componenti} & \textbf{Evidenza} \\
+\textbf{Requisiti} & \textbf{Componenti} & \textbf{Test} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Requisiti} & \textbf{Componenti} & \textbf{Evidenza} \\
+\textbf{Requisiti} & \textbf{Componenti} & \textbf{Test} \\
 \midrule
 \endhead
 \midrule
@@ -745,49 +925,31 @@ I casi esercitano entrambi gli esiti della decisione e ciascuna condizione assum
 \endfoot
 \bottomrule
 \endlastfoot
-RF01--03 & CircuitSnapshot, SingleQubitGate, ControlledNot, StateVector & registri/target invalidi, convenzione dei bit, tabella CNOT in entrambe le direzioni \\
-RF04 & CommandHistory e comandi & duplicati, ordine, clear/undo, ramo redo, modifica fallita \\
+RF01--03 & CircuitSnapshot, SingleQubitGate, ControlledNot, StateVector & registri e target non validi, convenzione dei bit, tabella di CNOT in entrambe le direzioni \\
+RF04 & CommandHistory e comandi & tabella delle decisioni della cronologia, duplicati, svuotamento \\
 RF05 & StateVectorSimulator, operazioni & fase e ordine, H-H, X-X, Bell e circuito inverso, norma \\
-RF06--07 & campionamento, MeasurementResult, HistogramController & soglie controllate, somma conteggi, stati impossibili, etichette e 2/4 barre \\
-RF08 & sessione e navigatore & test grafico ricalcolo/ritorno all'editor con circuito conservato \\
-RF09 & MeasurementRunner, Navigator & blocco UI durante ricalcolo; interruzione nel nucleo; rami errore/cancellazione testati nell'adapter \\
-RNF01--03, RNF06 & nucleo Java & compilazione senza JavaFX, seed, snapshot, contratti \\
-RNF04--05, RNF07 & adapter e UI & integrazione JavaFX e ispezione delle schermate su macOS ARM; altre piattaforme e usabilità finale da validare \\
+RF06--07 & campionamento, MeasurementResult, HistogramController & valori limite del campionamento, somma dei conteggi, stati impossibili, etichette e numero di barre \\
+RF08 & sessione e navigatore & ripetizione e ritorno all'editor in \code{FxSmokeTest} \\
+RF09 & MeasurementRunner, Navigator & richiesta doppia, errore e cancellazione in \code{FxSmokeTest} \\
+RNF01--03, RNF06 & dominio, simulazione e sessione & test JUnit senza JavaFX, sorgente casuale controllata, snapshot, contratti \\
+RNF04--05, RNF07 & controller e ui & test di integrazione JavaFX e prove sulle schermate \\
 \end{longtable}
 \endgroup
 
-\textbf{Validazione con lo studente:} costruire Bell e spiegare perché 01/10 sono impossibili; invertire l'ordine H/CNOT e prevedere il cambiamento; correggere il circuito usando Undo; leggere probabilità e conteggi senza confonderli. Queste prove verificano l'utilità didattica con l'utente e non possono essere sostituite da una sola compilazione riuscita.
-
-\section{Esempio di test con input e oracolo espliciti}
-
-L'oracolo di un test è la regola che stabilisce quale risultato sia corretto. Per Bell gli esiti 01 e 10 sono impossibili; per verificare la soglia del campionamento controlliamo inoltre la sorgente casuale. Il seguente estratto proviene da SimulationTest.java:
-
-\begin{lstlisting}[language=Java]
-    @Test void samplingBoundarySkipsImpossibleStates() {
-        double[] values = {0, 0.49, 0.5, Math.nextDown(1.0)};
-        int[] index = {0};
-        var controlled = new StateVectorSimulator(() -> values[index[0]++]);
-        var result = controlled.measure(circuit(2, gate(Gate.H, 0), new ControlledNot(0, 1)), 4);
-        assertEquals(List.of(2, 0, 0, 2), result.counts());
-    }
-\end{lstlisting}
-
-Gli helper \code{circuit} e \code{gate}, definiti nello stesso file, costruiscono lo snapshot e un gate locale. L'annotazione \code{@Test} appartiene al runner offline del progetto. I primi due valori cadono nell'intervallo di 00 e gli altri in quello di 11. Non stimiamo una frequenza statisticamente: verifichiamo in modo ripetibile le soglie, la conservazione dei conteggi e l'esclusione degli stati impossibili. Il test della norma, preso isolatamente, non sarebbe sufficiente: anche applicare sempre l'identità conserverebbe la norma senza simulare correttamente il circuito.
-
-\section{Contratti che rendono difendibili i principi}
+\section{Contratti delle interfacce principali}
 
 \begingroup
 \footnotesize
 \setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.2}
-\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr0.18\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.4\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.42\linewidth-2\tabcolsep\relax}}
-\caption{Contratti che rendono difendibili i principi}\\
+\begin{longtable}{P{0.18}P{0.4}P{0.42}}
+\caption{Precondizioni e postcondizioni}\\
 \toprule
-\textbf{Confine} & \textbf{Precondizione} & \textbf{Postcondizione o garanzia} \\
+\textbf{Interfaccia} & \textbf{Precondizione} & \textbf{Postcondizione} \\
 \midrule
 \endfirsthead
 \toprule
-\textbf{Confine} & \textbf{Precondizione} & \textbf{Postcondizione o garanzia} \\
+\textbf{Interfaccia} & \textbf{Precondizione} & \textbf{Postcondizione} \\
 \midrule
 \endhead
 \midrule
@@ -795,36 +957,27 @@ Gli helper \code{circuit} e \code{gate}, definiti nello stesso file, costruiscon
 \endfoot
 \bottomrule
 \endlastfoot
-\code{QuantumOperation.apply} & Stato normalizzato, registro compatibile con i target & Stato della stessa dimensione, trasformazione prevista, norma conservata entro tolleranza; operazione incorporata immutabile \\
-\code{SimulationEngine.measure} & Snapshot valido e shots positivo & Risultato riferito allo snapshot; conteggi totali uguali a shots e distribuzione teorica coerente \\
-\code{CommandHistory} & Comandi appartenenti alla stessa cronologia, eseguiti nell'ordine gestito dall'Invoker & Undo/Redo conservano ordine e significato delle modifiche; un nuovo ramo elimina Redo \\
-\code{MeasurementRunner} & Richieste coordinate dal thread FX & Un Task attivo; snapshot catturato prima del worker; callback sul thread FX; ripristino dello stato pronto agli esiti gestiti \\
+\code{QuantumOperation.apply} & Stato normalizzato, registro compatibile con i target & Stato della stessa dimensione con norma conservata, operazione immutabile \\
+\code{SimulationEngine.measure} & Snapshot valido, numero di prove positivo & Conteggi che sommano al numero di prove e distribuzione teorica coerente con lo snapshot \\
+\code{CommandHistory} & Comandi eseguiti solo tramite l'Invoker & Annulla e Ripristina conservano ordine e significato, una nuova modifica svuota Redo \\
+\code{MeasurementRunner} & Chiamate dal thread JavaFX & Un solo calcolo attivo, snapshot catturato prima del worker, callback sul thread JavaFX \\
 \end{longtable}
 \endgroup
 
+Questi contratti precisano LSP. Una nuova implementazione di un'interfaccia è corretta solo se rispetta le stesse precondizioni e postcondizioni.
 
 \appendix
-\chapter{Riproducibilità e materiali del progetto}
-\section{Esecuzione e verifica}
-Dalla radice del repository, con JDK 21 e le dipendenze JavaFX disponibili:
+\chapter{Esecuzione e materiali}
+\section{Comandi}
+Dalla radice del repository, con JDK 21 e Maven
 \begin{lstlisting}[numbers=none]
 ./run.sh          # avvio dell'applicazione
-./test.sh         # test del nucleo, senza JavaFX
-./ui-test.sh      # integrazione con una finestra JavaFX
+mvn test          # 38 test JUnit 5
+./ui-test.sh      # test di integrazione con una finestra JavaFX
+./build-thesis.sh # compilazione di questa tesina
 \end{lstlisting}
-I test del nucleo utilizzano un runner Java minimale senza librerie aggiuntive:
-\code{mvn test} non è il comando di esecuzione di questa suite. Il primo
-avvio grafico su una macchina nuova richiede la disponibilità delle dipendenze
-Maven. La verifica eseguita sul progetto riguarda macOS ARM con runtime Java 21;
-non si dichiara una validazione già completata sulle altre piattaforme.
 
-\section{Documentazione e sorgenti dei diagrammi}
-Il file \code{docs/ELABORATO.md} contiene la relazione di lavoro;
-\code{docs/GUIDA\_PASSO\_PASSO.md} accompagna lo studio del codice;
-\code{docs/DECISIONI.md} registra alternative e compromessi;
-\code{docs/TESTING.md} descrive le verifiche.
-I sorgenti UML modificabili sono disponibili in \code{docs/diagrams/} insieme
-alle figure. Le immagini sono generate dai sorgenti PlantUML e ne mantengono gli stessi
-contenuti, inclusi i percorsi alternativi descritti nel testo.
+\section{Sorgenti dei diagrammi}
+I diagrammi D1, D3, D4, D5, D6 e quello dei casi d'uso sono scritti in PlantUML, con i sorgenti \code{.puml} e le immagini PNG nella cartella \code{docs/diagrams}. Il diagramma D2 e il grafo di flusso di \code{evolve} sono disegnati in TikZ direttamente nel sorgente LaTeX.
 
 \end{document}
