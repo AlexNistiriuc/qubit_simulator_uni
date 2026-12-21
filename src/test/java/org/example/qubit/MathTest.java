@@ -1,7 +1,9 @@
 package org.example.qubit;
 
 import org.example.qubit.model.math.*;
-import static org.example.qubit.TestSupport.*;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class MathTest {
     private Matrix scalar(double value) { return new Matrix(new Complex[][] {{new Complex(value, 0)}}); }

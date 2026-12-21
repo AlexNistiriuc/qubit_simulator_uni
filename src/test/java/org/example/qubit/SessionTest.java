@@ -6,7 +6,9 @@ import org.example.qubit.model.quantum.*;
 import org.example.qubit.simulation.StateVectorSimulator;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
-import static org.example.qubit.TestSupport.*;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class SessionTest {
     private SimulatorSession session() { return new SimulatorSession(new StateVectorSimulator(() -> 0.25)); }

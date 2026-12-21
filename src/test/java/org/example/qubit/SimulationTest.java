@@ -5,7 +5,9 @@ import org.example.qubit.model.quantum.*;
 import org.example.qubit.simulation.StateVectorSimulator;
 import java.util.*;
 import java.util.concurrent.CancellationException;
-import static org.example.qubit.TestSupport.*;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 class SimulationTest {
     private final StateVectorSimulator simulator = new StateVectorSimulator(() -> 0.25);
@@ -87,8 +89,8 @@ class SimulationTest {
         var bell = circuit(2, gate(Gate.H, 0), new ControlledNot(0, 1));
         probabilities(bell, 0.5, 0, 0, 0.5);
         var result = new StateVectorSimulator(new Random(42)::nextDouble).measure(bell, 1000);
-        assertEquals(0, result.counts().get(1));
-        assertEquals(0, result.counts().get(2));
+        assertEquals(0, result.counts().get(1).intValue());
+        assertEquals(0, result.counts().get(2).intValue());
         assertEquals(1000, result.shots());
         assertTrue(result.counts().get(0) > 0 && result.counts().get(3) > 0);
     }
