@@ -1,5 +1,5 @@
 % Compilare dalla radice del repository con pdfLaTeX (due passaggi): ./build-thesis.sh
-% Le figure sono sotto docs/. Il class diagram e il control flow graph sono disegnati in TikZ.
+% Le figure sono sotto docs/. Il class diagram, l'activity diagram e il control flow graph sono disegnati in TikZ.
 \documentclass[12pt,a4paper,oneside]{report}
 \usepackage[T1]{fontenc}
 \usepackage{iftex}
@@ -111,7 +111,8 @@ Dichiaro che questo elaborato è frutto del mio personale lavoro, svolto sostanz
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 La tesina parte dall'applicazione sviluppata per l'esame di
-\textbf{Programmazione a Oggetti}, che simulava un singolo qubit. Per
+\textbf{Programmazione a Oggetti} insieme a Riccardo Bartoli, che risulta anche
+tra gli autori nella repository GitHub. L'applicazione simulava un singolo qubit. Per
 Ingegneria del Software il progetto è stato rivisto nell'architettura e nel
 design ed è stato esteso nelle funzionalità. Il simulatore ora costruisce
 circuiti con \textbf{uno oppure due qubit}, permette di scegliere il qubit su
@@ -119,8 +120,8 @@ cui agisce ogni gate e di applicare CNOT. Con due qubit si possono preparare
 stati di Bell e osservare correlazioni che due simulazioni indipendenti di un
 singolo qubit non potrebbero riprodurre.
 
-L'elaborato presenta requisiti e casi d'uso, il modello matematico, i
-diagrammi UML, le scelte architetturali e la verifica. Tre design pattern
+L'elaborato presenta il modello matematico, i requisiti con lo use case diagram, i
+diagrammi UML di design, le scelte architetturali e la verifica. Tre design pattern
 organizzano il codice. Strategy separa le trasformazioni dello stato dal ciclo
 di simulazione, Command rende reversibili~ le modifiche al circuito e Facade
 offre ai controller un unico punto di accesso alla sessione. Il dominio è
@@ -353,7 +354,7 @@ Le relazioni \texttt{<<extend>>} indicano comportamenti opzionali, con l'eventua
 \chapter{Architettura e diagrammi di design}
 \label{chap:architettura}
 
-L'applicazione è un \textbf{monolite desktop a livelli con le dipendenze rivolte verso il dominio}, cioè la regola delle dipendenze della clean architecture applicata in piccolo. Le entità (\code{model}) non conoscono nessun altro livello, i casi d'uso (\code{application} e \code{simulation}) dipendono solo dalle entità, l'interfaccia JavaFX (\code{controller} e \code{ui}) dipende dai casi d'uso.
+L'applicazione è un \textbf{monolite desktop a livelli con le dipendenze rivolte verso il dominio}, cioè la regola delle dipendenze della clean architecture applicata in piccolo. Le entità (\code{model}) non conoscono nessun altro livello, i casi d'uso (\code{application} e \code{simulation}) dipendono solo dalle entità, l'interfaccia JavaFX (\code{controller} e \code{ui}) dipende dai casi d'uso e dalle entità.
 
 \begingroup
 \small
@@ -377,10 +378,10 @@ L'applicazione è un \textbf{monolite desktop a livelli con le dipendenze rivolt
 \code{model.math} & Numeri complessi e matrici immutabili & JDK \\
 \code{model.quantum} & Stato, operazioni, circuito, snapshot, risultati & \code{model.math} \\
 \code{simulation} & Contratto del motore e algoritmo state-vector & \code{model} \\
-\code{application} & Sessione e casi d'uso dell'editor & \code{model}, contratto \code{SimulationEngine} \\
+\code{application} & Sessione e casi d'uso dell'editor & \code{model.quantum}, \code{application.command}, contratto \code{SimulationEngine} \\
 \code{application.command} & Modifiche reversibili e cronologia & \code{model.quantum} \\
-\code{controller} & Eventi e presentazione & Sessione, \code{Navigator}, JavaFX \\
-\code{ui} & Caricamento viste, misura asincrona, errori & Sessione, controller, JavaFX \\
+\code{controller} & Eventi e presentazione & Sessione, \code{model.quantum}, \code{ui} (\code{Navigator}), JavaFX \\
+\code{ui} & Caricamento viste, misura asincrona, errori & Sessione, \code{model.quantum}, \code{controller}, JavaFX \\
 \code{MainApp} & Composizione e ciclo di vita & Implementazioni concrete \\
 \end{longtable}
 \endgroup
@@ -429,13 +430,13 @@ La sequenza realizza la misura del circuito. Il coordinatore acquisisce lo snaps
 \begin{figure}[H]
 \centering
 \begin{adjustbox}{max width=\textwidth,max totalheight=0.68\textheight,keepaspectratio}
-\includegraphics{docs/diagrams/04-edit-activity.png}
+\input{docs/diagrams/04-edit-activity.tex}
 \end{adjustbox}
 \caption{Activity diagram di modifica, annulla e ripristina.}
 \label{fig:04-edit-activity}
 \end{figure}
 
-Il diagramma descrive il comportamento di \code{CommandHistory} mentre lo Studente compone il circuito. La prima decisione sceglie fra tre percorsi alternativi, nuova modifica, annullamento e ripristino. Dopo una modifica riuscita il comando entra nella pila Undo e la pila Redo viene svuotata, se la modifica fallisce la cronologia non cambia. Annulla e Ripristina spostano lo stesso oggetto comando da una pila all'altra solo dopo il successo dell'operazione. Il nodo di merge finale riunisce i percorsi prima del ridisegno.
+Il diagramma descrive il comportamento di \code{CommandHistory} mentre lo Studente compone il circuito. La prima decisione ha tre uscite, nuova modifica, annulla e ripristina. Dopo una modifica riuscita il comando entra nella pila Undo e la pila Redo viene svuotata, se la modifica fallisce la cronologia non cambia. Annulla e Ripristina spostano lo stesso oggetto comando da una pila all'altra solo dopo il successo dell'operazione. Il merge finale riunisce i tre percorsi prima del ridisegno.
 
 \Needspace{0.65\textheight}
 \section{State diagram della misura}
@@ -449,7 +450,7 @@ Il diagramma descrive il comportamento di \code{CommandHistory} mentre lo Studen
 \label{fig:05-measure-states}
 \end{figure}
 
-Gli stati descrivono il ciclo di vita di \code{MeasurementRunner}, che realizza RF09. Da Pronto una richiesta cattura lo snapshot e avvia il calcolo. In calcolo una nuova richiesta viene ignorata. Successo, Fallimento e Annullato sono stati di passaggio, in cui \code{finish()} riporta \code{running} a falso prima di eseguire l'eventuale callback. Il ciclo è semplice e due valori booleani bastano a implementarlo, quindi non serve il pattern State.
+Gli stati descrivono il ciclo di vita di \code{MeasurementRunner}, che realizza RF09. Da Pronto una richiesta cattura lo snapshot e avvia il calcolo. In calcolo una nuova richiesta viene ignorata. Successo, Fallimento e Annullato sono stati di passaggio, in cui \code{finish()} riporta \code{running} a falso prima di eseguire l'eventuale callback. Il ciclo è semplice e per implementarlo bastano la proprietà booleana \code{running} e il riferimento al \code{Task} attivo, quindi non serve il pattern State.
 
 \chapter{Design pattern e principi di progettazione}
 
@@ -572,7 +573,7 @@ DIP & La sessione dipende dall'astrazione \code{SimulationEngine}, la scelta con
 
 \code{Complex} è un record immutabile con \code{equals} e \code{hashCode} coerenti. \code{Matrix} copia gli array ricevuti e non ha setter. Le liste dei record del dominio sono copie non modificabili. \code{Circuit} è modificabile perché rappresenta l'editor, ma resta nascosto dentro la sessione e il calcolo in background vede solo \code{CircuitSnapshot}.
 
-Le classi lavorano ciascuna su un solo problema (alta coesione) e dipendono da interfacce piccole e stabili (basso accoppiamento). Le dipendenze vanno in una sola direzione, verso il dominio.
+Le classi lavorano ciascuna su un solo problema (alta coesione) e dipendono da interfacce piccole e stabili (basso accoppiamento). Le dipendenze fra livelli vanno verso il dominio, che non conosce l'interfaccia. Dentro l'interfaccia, invece, \code{ui} e \code{controller} dipendono l'uno dall'altro, perché \code{Navigator} crea i controller e i controller gli chiedono di cambiare schermata. Il ciclo resta nel livello più esterno e non tocca dominio e simulazione.
 
 \chapter{Testing}
 \label{chap:testing}
