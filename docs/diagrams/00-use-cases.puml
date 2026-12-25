@@ -1,5 +1,4 @@
 @startuml
-!pragma layout smetana
 skinparam backgroundColor white
 skinparam defaultFontName SansSerif
 skinparam defaultFontSize 14
@@ -16,14 +15,31 @@ skinparam stateBorderColor #294F7A
 skinparam sequenceParticipantBackgroundColor #F6F8FC
 skinparam sequenceParticipantBorderColor #294F7A
 skinparam dpi 170
+skinparam usecaseBackgroundColor #F6F8FC
+skinparam usecaseBorderColor #294F7A
+skinparam actorBackgroundColor #F6F8FC
+skinparam actorBorderColor #294F7A
+skinparam nodesep 14
+skinparam ranksep 55
 left to right direction
 actor Studente
 rectangle "Qubit Simulator" {
-  usecase "UC1\nComporre e correggere\nun circuito" as UC1
-  usecase "UC2\nMisurare e interpretare\ni risultati" as UC2
-  usecase "UC3\nRipetere l'esperimento\ne riprendere la modifica" as UC3
+  usecase "Comporre il circuito" as Comporre
+  usecase "Misurare il circuito" as Misurare
+  usecase "Consultare i risultati" as Consultare
+  usecase "Validare l'operazione" as Validare
+  usecase "Inserire CNOT" as Cnot
+  usecase "Annullare o ripristinare\nuna modifica" as Annullare
+  usecase "Segnalare l'errore" as Errore
+  usecase "Ripetere la misura" as Ripetere
 }
-Studente -- UC1
-Studente -- UC2
-Studente -- UC3
+Studente -- Comporre
+Studente -- Misurare
+Studente -- Consultare
+Comporre ..> Validare : <<include>>
+Comporre <.. Cnot : <<extend>>\n[2 qubit]
+Comporre <.. Annullare : <<extend>>\n[cronologia non vuota]
+Misurare <.. Errore : <<extend>>\n[calcolo fallito]
+Misurare <.. Ripetere : <<include>>
+Consultare <.. Ripetere : <<extend>>
 @enduml

@@ -1,0 +1,76 @@
+\begin{tikzpicture}[x=1.19cm, y=1.12cm,
+  font=\sffamily\scriptsize,
+  cls/.style={rectangle split, rectangle split parts=3, draw=umlline, fill=umlfill,
+    rectangle split part align={center,left,left}, inner sep=3pt},
+  one/.style={draw=umlline, fill=umlfill, inner sep=4pt, align=center},
+  realize/.style={-{Triangle[open,length=7pt,width=7pt]}, dashed, umlline},
+  assoc/.style={-{Stealth[length=6pt]}, umlline},
+  dep/.style={-{Stealth[length=6pt]}, dashed, umlline},
+  owns/.style={{Diamond[length=9pt,width=6pt]}-{Stealth[length=6pt]}, umlline},
+  lbl/.style={font=\sffamily\tiny, text=black, fill=white, inner sep=1pt}]
+\newcommand{\head}[2]{\begin{tabular}{@{}c@{}}\textbf{#1}\\[-1pt]{\tiny\textit{#2}}\end{tabular}}
+\newcommand{\ihead}[2]{\begin{tabular}{@{}c@{}}{\tiny\guillemotleft interface\guillemotright}\\\textbf{\textit{#1}}\\[-1pt]{\tiny\textit{#2}}\end{tabular}}
+\newcommand{\rows}[1]{\begin{tabular}{@{}l@{}}#1\end{tabular}}
+
+\node[cls, anchor=north] (session) at (0.6,0) {\head{SimulatorSession}{Facade, Client di Command}
+  \nodepart{second}\rows{$-$circuit: Circuit\\$-$history: CommandHistory\\$-$engine: SimulationEngine}
+  \nodepart{third}\rows{$+$addGate(op: QuantumOperation): void\\$+$undo(): void\\$+$redo(): void\\$+$snapshot(): CircuitSnapshot\\$+$measure(s: CircuitSnapshot, shots: int)\\\quad: MeasurementResult}};
+\node[cls, anchor=north] (ctrl) at (-5.6,0) {\head{SimulatorController}{Client della Facade}
+  \nodepart{second}\rows{$-$session: SimulatorSession}
+  \nodepart{third}\rows{$+$handleUndo(): void\\$+$handleMeasure(): void}};
+\node[cls, anchor=north] (engine) at (7.6,0) {\begin{tabular}{@{}c@{}}{\tiny\guillemotleft interface\guillemotright}\\\textbf{\textit{SimulationEngine}}\end{tabular}
+  \nodepart{second}\phantom{x}
+  \nodepart{third}\rows{$+$measure(c: CircuitSnapshot, shots: int)\\\quad: MeasurementResult}};
+
+\node[cls, anchor=north] (history) at (-4.4,-5.3) {\head{CommandHistory}{Invoker}
+  \nodepart{second}\rows{$-$undo: Deque\textless EditCommand\textgreater\\$-$redo: Deque\textless EditCommand\textgreater}
+  \nodepart{third}\rows{$+$execute(c: EditCommand): void\\$+$undo(): void\\$+$redo(): void}};
+\node[cls, anchor=north] (circuit) at (1.6,-5.3) {\head{Circuit}{Receiver}
+  \nodepart{second}\rows{$-$qubitCount: int\\$-$operations: List\textless QuantumOperation\textgreater}
+  \nodepart{third}\rows{$+$insert(i: int, op: QuantumOperation): void\\$+$remove(i: int): QuantumOperation\\$+$snapshot(): CircuitSnapshot}};
+\node[cls, anchor=north] (sim) at (7.9,-5.3) {\head{StateVectorSimulator}{Context}
+  \nodepart{second}\rows{$-$random: DoubleSupplier}
+  \nodepart{third}\rows{$+$evolve(c: CircuitSnapshot): StateVector}};
+
+\node[cls, anchor=north] (cmd) at (-4.4,-9.5) {\ihead{EditCommand}{Command}
+  \nodepart{second}\phantom{x}
+  \nodepart{third}\rows{$+$execute(): void\\$+$undo(): void}};
+\node[cls, anchor=north] (snap) at (3.15,-9.5) {\textbf{CircuitSnapshot}
+  \nodepart{second}\rows{$-$qubitCount: int\\$-$operations: List\textless QuantumOperation\textgreater}
+  \nodepart{third}\phantom{x}};
+\node[cls, anchor=north] (op) at (7.9,-9.5) {\ihead{QuantumOperation}{Strategy}
+  \nodepart{second}\phantom{x}
+  \nodepart{third}\rows{$+$apply(s: StateVector): StateVector\\$+$targets(): List\textless Integer\textgreater}};
+
+\node[one, anchor=north] (add) at (-7.4,-13.2) {\head{AddGateCommand}{ConcreteCommand}};
+\node[one, anchor=north] (remove) at (-4.4,-13.2) {\head{RemoveGateCommand}{ConcreteCommand}};
+\node[one, anchor=north] (clear) at (-1.3,-13.2) {\head{ClearCircuitCommand}{ConcreteCommand}};
+\node[one, anchor=north] (single) at (6.5,-13.2) {\head{SingleQubitGate}{ConcreteStrategy}};
+\node[one, anchor=north] (cnot) at (9.4,-13.2) {\head{ControlledNot}{ConcreteStrategy}};
+
+\draw[assoc] (ctrl.east |- 0,-0.9) -- node[lbl, above=1pt] {session} (session.west |- 0,-0.9);
+\draw[assoc] (session.east |- 0,-0.9) -- node[lbl, above=1pt] {engine} (engine.west |- 0,-0.9);
+\draw[owns] ($(session.south)+(-1.2,0)$) -- ++(0,-0.6) -| node[lbl, pos=0.25, above=1pt] {history} (history.north);
+\draw[owns] (session.south -| circuit.north) -- node[lbl, right=2pt] {circuit} (circuit.north);
+\draw[assoc] (history) -- node[lbl, right=2pt] {undo, redo \ 0..*} (cmd);
+\draw[realize] (sim.north) -- (sim.north |- engine.south);
+\draw[dep] (sim) -- node[lbl, right=2pt] {invoca apply} (op);
+\draw[dep] (circuit.south -| snap.north) -- node[lbl, right=2pt] {crea} (snap.north);
+\draw[assoc] (snap.east |- 0,-10.4) -- node[lbl, above=1pt] {0..*} (op.west |- 0,-10.4);
+
+\coordinate (barl) at ($(remove.north)+(0,0.5)$);
+\draw[realize] (remove.north) -- (cmd.south);
+\draw[dashed, umlline] (add.north) |- (barl);
+\draw[dashed, umlline] (clear.north) |- (barl);
+\coordinate (barr) at ($(op.south |- cnot.north)+(0,0.5)$);
+\draw[realize] (barr) -- (op.south);
+\draw[dashed, umlline] (single.north) |- (barr);
+\draw[dashed, umlline] (cnot.north) |- (barr);
+
+\coordinate (bus) at ($(clear.south)+(0,-0.45)$);
+\draw[umlline] (add.south) |- (bus);
+\draw[umlline] (remove.south) -- (remove.south |- bus);
+\draw[umlline] (clear.south) -- (bus);
+\coordinate (rc) at ($(circuit.south)+(-1.15,0)$);
+\draw[assoc] (bus) -| node[lbl, pos=0.75, left=2pt] {circuit} (rc);
+\end{tikzpicture}
