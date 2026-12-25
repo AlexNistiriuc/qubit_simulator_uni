@@ -1,0 +1,58 @@
+\begin{tikzpicture}[x=1.1cm, y=1cm,
+  font=\sffamily\scriptsize,
+  act/.style={draw=umlline, fill=umlfill, rounded corners=5pt, align=center, inner sep=4pt, minimum height=0.65cm},
+  dec/.style={draw=umlline, fill=umlfill, diamond, minimum size=0.55cm, inner sep=0pt},
+  arr/.style={-{Stealth[length=6pt]}, umlline},
+  lab/.style={font=\sffamily\tiny, text=black}]
+\fill[umlline] (0,0) circle (0.14);
+\node[act] (show) at (0,-0.95) {Mostra il circuito della sessione};
+\node[dec] (choice) at (0,-2.05) {};
+\draw[arr] (0,-0.14) -- (show);
+\draw[arr] (show) -- (choice);
+
+% nuova modifica
+\node[act] (exec) at (-5.9,-3.35) {Crea il comando\\ed esegui \texttt{execute()}};
+\node[dec] (d1) at (-5.9,-4.6) {};
+\node[act] (ok1) at (-7.25,-6.0) {Aggiungi a Undo\\e svuota Redo};
+\node[act] (ko1) at (-4.55,-6.0) {Cronologia\\invariata};
+\node[dec] (m1) at (-5.9,-7.4) {};
+\draw[arr] (choice) -| node[lab, pos=0.25, above] {[nuova modifica]} (exec);
+\draw[arr] (exec) -- (d1);
+\draw[arr] (d1) -| node[lab, pos=0.72, left] {[riuscita]} (ok1);
+\draw[arr] (d1) -| node[lab, pos=0.72, right] {[fallita]} (ko1);
+\draw[arr] (ok1) |- (m1);
+\draw[arr] (ko1) |- (m1);
+
+% annulla
+\node[dec] (d2) at (0,-4.6) {};
+\node[act] (ok2) at (-1.25,-6.0) {Esegui \texttt{undo()}\\e sposta in Redo};
+\node[act] (ko2) at (1.25,-6.0) {Nessuna\\modifica};
+\node[dec] (m2) at (0,-7.4) {};
+\draw[arr] (choice) -- node[lab, pos=0.4, right] {[annulla]} (d2);
+\draw[arr] (d2) -| node[lab, pos=0.72, left] {[Undo non vuota]} (ok2);
+\draw[arr] (d2) -| node[lab, pos=0.72, right] {[Undo vuota]} (ko2);
+\draw[arr] (ok2) |- (m2);
+\draw[arr] (ko2) |- (m2);
+
+% ripristina
+\node[dec] (d3) at (5.9,-4.6) {};
+\node[act] (ok3) at (4.55,-6.0) {Esegui \texttt{execute()}\\e sposta in Undo};
+\node[act] (ko3) at (7.25,-6.0) {Nessuna\\modifica};
+\node[dec] (m3) at (5.9,-7.4) {};
+\draw[arr] (choice) -| node[lab, pos=0.25, above] {[ripristina]} (d3);
+\draw[arr] (d3) -| node[lab, pos=0.72, left] {[Redo non vuota]} (ok3);
+\draw[arr] (d3) -| node[lab, pos=0.72, right] {[Redo vuota]} (ko3);
+\draw[arr] (ok3) |- (m3);
+\draw[arr] (ko3) |- (m3);
+
+% merge finale
+\node[dec] (merge) at (0,-8.6) {};
+\node[act] (redraw) at (0,-9.7) {Ridisegna il circuito dalla sessione};
+\draw[arr] (m1) |- (merge);
+\draw[arr] (m2) -- (merge);
+\draw[arr] (m3) |- (merge);
+\draw[arr] (merge) -- (redraw);
+\draw[umlline, fill=white] (0,-10.75) circle (0.2);
+\fill[umlline] (0,-10.75) circle (0.12);
+\draw[arr] (redraw) -- (0,-10.55);
+\end{tikzpicture}
